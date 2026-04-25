@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TallerPro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════════
+   SISTEMA DE TEMAS — 4 modos
+   ══════════════════════════════════════════════════ */
+
+/* MODO CLARO (default — mayor legibilidad, adultos mayores) */
+[data-theme="light"] {
+  --bg:#F7F5F1;--sur:#FFFFFF;--sur2:#F0EDE8;--sur3:#E8E4DE;--sur4:#DDD8D0;
+  --bdr:#D8D3CC;--bdr2:#C4BEB6;
+  --ink:#1C1917;--ink2:#57534E;--ink3:#A8A29E;
+  --acc:#C03020;--accD:#A02518;--accL:#FDF0EE;
+  --grn:#1B6B3A;--grnL:#E8F5EE;
+  --amb:#8B6914;--ambL:#FDF6E3;
+  --blu:#1A4F8A;--bluL:#EAF0FA;
+  --sh:0 1px 4px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shL:0 4px 24px rgba(0,0,0,.12);
+  --font-size-base:14px;
+}
+
+/* MODO OSCURO */
+[data-theme="dark"] {
+  --bg:#0E0F11;--sur:#16181C;--sur2:#1E2026;--sur3:#262830;--sur4:#2E3038;
+  --bdr:#2E3038;--bdr2:#3A3D48;
+  --ink:#F0F0F2;--ink2:#9A9CB0;--ink3:#5C5E6E;
+  --acc:#E8493A;--accD:#C03020;--accL:rgba(232,73,58,.12);
+  --grn:#2ECC8A;--grnL:rgba(46,204,138,.12);
+  --amb:#F5A623;--ambL:rgba(245,166,35,.12);
+  --blu:#4A9EFF;--bluL:rgba(74,158,255,.12);
+  --sh:0 1px 3px rgba(0,0,0,.3);
+  --shL:0 8px 32px rgba(0,0,0,.4);
+  --font-size-base:14px;
+}
+
+/* ALTO CONTRASTE (WCAG AAA — para baja visión) */
+[data-theme="high-contrast"] {
+  --bg:#000000;--sur:#0A0A0A;--sur2:#111111;--sur3:#1A1A1A;--sur4:#222222;
+  --bdr:#FFFF00;--bdr2:#FFFF00;
+  --ink:#FFFFFF;--ink2:#FFFF00;--ink3:#CCCCCC;
+  --acc:#FFFF00;--accD:#E6E600;--accL:rgba(255,255,0,.15);
+  --grn:#00FF88;--grnL:rgba(0,255,136,.15);
+  --amb:#FFAA00;--ambL:rgba(255,170,0,.15);
+  --blu:#00AAFF;--bluL:rgba(0,170,255,.15);
+  --sh:0 0 0 2px #FFFF00;
+  --shL:0 0 0 3px #FFFF00;
+  --font-size-base:14px;
+}
+
+/* TIPOGRAFÍA GRANDE (adultos mayores — 20% más) */
+[data-theme="large-text"] {
+  --bg:#F7F5F1;--sur:#FFFFFF;--sur2:#F0EDE8;--sur3:#E8E4DE;--sur4:#DDD8D0;
+  --bdr:#D8D3CC;--bdr2:#C4BEB6;
+  --ink:#1C1917;--ink2:#57534E;--ink3:#A8A29E;
+  --acc:#C03020;--accD:#A02518;--accL:#FDF0EE;
+  --grn:#1B6B3A;--grnL:#E8F5EE;
+  --amb:#8B6914;--ambL:#FDF6E3;
+  --blu:#1A4F8A;--bluL:#EAF0FA;
+  --sh:0 1px 4px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shL:0 4px 24px rgba(0,0,0,.12);
+  --font-size-base:17px;
+}
+
+/* ══════════════════════════════════════════════════
+   RESET + BASE
+   ══════════════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:var(--font-size-base);line-height:1.5;transition:background .2s,color .2s;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--sur2);}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px;}
+
+/* ══════════════════════════════════════════════════
+   LAYOUT
+   ══════════════════════════════════════════════════ */
+.shell{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:224px;background:var(--sur);border-right:1px solid var(--bdr);display:flex;flex-direction:column;flex-shrink:0;transition:width .2s,background .2s,border .2s;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{background:var(--sur);border-bottom:1px solid var(--bdr);height:54px;display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0;}
+.page{flex:1;overflow-y:auto;padding:22px;}
+
+/* ══════════════════════════════════════════════════
+   SIDEBAR
+   ══════════════════════════════════════════════════ */
+.sb-top{padding:18px 16px 14px;border-bottom:1px solid var(--bdr);}
+.sb-brand{display:flex;align-items:center;gap:10px;}
+.sb-icon{width:34px;height:34px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sb-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.2px;line-height:1.2;}
+.sb-sub{font-size:10px;color:var(--ink3);letter-spacing:.4px;margin-top:1px;}
+.nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.nav-group{margin-bottom:18px;}
+.nav-label{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1.5px;padding:0 8px;margin-bottom:5px;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;cursor:pointer;color:var(--ink2);font-size:13px;font-weight:500;border-radius:6px;transition:all .13s;user-select:none;position:relative;}
+.ni:hover{color:var(--ink);background:var(--sur2);}
+.ni.active{color:var(--acc);background:var(--accL);font-weight:600;}
+.ni.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--acc);border-radius:0 3px 3px 0;}
+.ni-ico{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+
+/* ── Selector de temas en sidebar ── */
+.sb-themes{padding:10px 8px;border-top:1px solid var(--bdr);}
+.sb-themes-label{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1.5px;padding:0 8px;margin-bottom:8px;}
+.theme-btns{display:flex;gap:4px;padding:0 2px;}
+.theme-btn{flex:1;height:32px;border:1.5px solid var(--bdr);border-radius:6px;cursor:pointer;background:var(--sur2);color:var(--ink3);font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .13s;position:relative;}
+.theme-btn:hover{border-color:var(--bdr2);color:var(--ink);}
+.theme-btn.active{border-color:var(--acc);background:var(--accL);color:var(--acc);}
+.theme-btn[title]:hover::after{content:attr(title);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--sur);font-size:10px;padding:3px 7px;border-radius:4px;white-space:nowrap;pointer-events:none;font-family:'DM Sans',sans-serif;letter-spacing:.2px;}
+
+/* Conexión en sidebar */
+.sb-foot{padding:10px 8px 12px;border-top:1px solid var(--bdr);}
+.conn{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:6px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex-shrink:0;transition:background .3s;}
+.dot.on{background:var(--grn);}
+.dot.err{background:var(--acc);}
+.conn-txt{font-size:11px;color:var(--ink3);}
+
+/* ══════════════════════════════════════════════════
+   TOPBAR
+   ══════════════════════════════════════════════════ */
+.tb-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--ink);}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.tb-date{font-size:11px;color:var(--ink3);font-family:'DM Mono',monospace;}
+
+/* ══════════════════════════════════════════════════
+   BOTONES
+   ══════════════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;transition:all .13s;white-space:nowrap;text-decoration:none;line-height:1.4;}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none;}
+.b-pri{background:var(--acc);color:#fff;}.b-pri:hover{background:var(--accD);}
+.b-sec{background:var(--sur2);color:var(--ink2);border:1px solid var(--bdr);}.b-sec:hover{background:var(--sur3);color:var(--ink);}
+.b-gho{background:transparent;color:var(--ink3);border:1px solid var(--bdr);}.b-gho:hover{background:var(--sur2);color:var(--ink);}
+.b-sm{padding:5px 11px;font-size:12px;}
+.b-xs{padding:3px 8px;font-size:11px;}
+
+/* ══════════════════════════════════════════════════
+   FORMULARIOS
+   ══════════════════════════════════════════════════ */
+.fg{display:flex;flex-direction:column;gap:5px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.full{grid-column:1/-1;}
+label{font-size:11px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.8px;}
+input,select,textarea{background:var(--sur);border:1.5px solid var(--bdr);border-radius:6px;padding:9px 11px;color:var(--ink);font-family:'DM Sans',sans-serif;font-size:calc(var(--font-size-base) - 1px);outline:none;transition:border .13s,background .13s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);background:var(--sur2);}
+input[type=number]{font-family:'DM Mono',monospace;}
+::placeholder{color:var(--ink3);}
+textarea{resize:vertical;min-height:64px;}
+select option{background:var(--sur);}
+
+/* ══════════════════════════════════════════════════
+   CARDS
+   ══════════════════════════════════════════════════ */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;box-shadow:var(--sh);margin-bottom:16px;transition:background .2s,border .2s;}
+.ch{padding:13px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.ch h2{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--ink);}
+.cb{padding:18px;}
+
+/* ══════════════════════════════════════════════════
+   KPI CARDS
+   ══════════════════════════════════════════════════ */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.kpi{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:18px;position:relative;overflow:hidden;transition:border .15s,transform .15s,background .2s;}
+.kpi:hover{border-color:var(--bdr2);transform:translateY(-1px);}
+.kpi-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px;}
+.kpi-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--ink);line-height:1;}
+.kpi-lbl{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+.kpi-delta{font-size:11px;margin-top:7px;display:flex;align-items:center;gap:4px;font-weight:500;}
+.kpi-delta.up{color:var(--grn);}.kpi-delta.dn{color:var(--acc);}.kpi-delta.neu{color:var(--ink3);}
+
+/* ══════════════════════════════════════════════════
+   TABLA
+   ══════════════════════════════════════════════════ */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{background:var(--sur2);padding:9px 14px;text-align:left;font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;border-bottom:1px solid var(--bdr);}
+td{padding:10px 14px;font-size:calc(var(--font-size-base) - 1px);border-bottom:1px solid var(--bdr);color:var(--ink);}
+tr:last-child td{border-bottom:none;}
+tbody tr{transition:background .11s;}
+tbody tr:hover td{background:var(--sur2);}
+.tr{text-align:right!important;}
+.mono{font-family:'DM Mono',monospace;font-size:12px;}
+
+/* ══════════════════════════════════════════════════
+   BADGES & BANNERS
+   ══════════════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;}
+.bg-grn{background:var(--grnL);color:var(--grn);}
+.bg-red{background:var(--accL);color:var(--acc);}
+.bg-amb{background:var(--ambL);color:var(--amb);}
+.bg-blu{background:var(--bluL);color:var(--blu);}
+.ban{padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:12px;line-height:1.5;}
+.ban-grn{background:var(--grnL);border:1px solid var(--grn);color:var(--grn);}
+.ban-red{background:var(--accL);border:1px solid var(--acc);color:var(--acc);}
+.ban-amb{background:var(--ambL);border:1px solid var(--amb);color:var(--amb);}
+.ban-blu{background:var(--bluL);border:1px solid var(--blu);color:var(--blu);}
+
+/* ══════════════════════════════════════════════════
+   SECCIONES
+   ══════════════════════════════════════════════════ */
+.sec{display:none;animation:fadeIn .18s ease;}
+.sec.on{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* ══════════════════════════════════════════════════
+   SERVICIO ITEMS
+   ══════════════════════════════════════════════════ */
+.srv-row{display:grid;grid-template-columns:1fr 64px 110px 28px;gap:8px;align-items:start;margin-bottom:8px;}
+.rem{background:none;border:none;color:var(--ink3);font-size:18px;cursor:pointer;padding:7px 4px;border-radius:6px;transition:all .12s;}
+.rem:hover{color:var(--acc);background:var(--accL);}
+.totals{background:var(--sur2);border:1px solid var(--bdr);border-radius:6px;padding:13px 16px;margin-top:12px;}
+.trow{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:3px 0;}
+.trow.grand{border-top:1px solid var(--bdr2);margin-top:8px;padding-top:10px;font-size:15px;font-weight:700;color:var(--ink);}
+
+/* ══════════════════════════════════════════════════
+   MODAL
+   ══════════════════════════════════════════════════ */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:900;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s;backdrop-filter:blur(3px);}
+.ov.open{opacity:1;pointer-events:all;}
+.modal{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;width:92%;max-width:620px;max-height:88vh;overflow-y:auto;box-shadow:var(--shL);transform:translateY(14px) scale(.98);transition:transform .2s;}
+.ov.open .modal{transform:translateY(0) scale(1);}
+.mh{padding:16px 20px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;}
+.mh h2{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;}
+.mb{padding:20px;}
+.mf{padding:13px 20px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px;}
+.cls{background:none;border:none;color:var(--ink3);font-size:20px;cursor:pointer;padding:2px 6px;border-radius:6px;line-height:1;}
+.cls:hover{background:var(--sur3);color:var(--ink);}
+
+/* ══════════════════════════════════════════════════
+   BUSCADOR — tabs + resultados por nombre
+   ══════════════════════════════════════════════════ */
+.search-tabs{display:flex;gap:0;border:1.5px solid var(--bdr);border-radius:8px;overflow:hidden;margin-bottom:16px;width:fit-content;}
+.search-tab{padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink3);background:var(--sur);transition:all .13s;border:none;font-family:'DM Sans',sans-serif;}
+.search-tab:hover{color:var(--ink);background:var(--sur2);}
+.search-tab.active{background:var(--acc);color:#fff;}
+.name-results{margin-top:14px;}
+.name-result-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1.5px solid var(--bdr);border-radius:8px;cursor:pointer;margin-bottom:8px;transition:all .13s;background:var(--sur);}
+.name-result-item:hover{border-color:var(--acc);background:var(--accL);}
+.name-result-pat{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;background:var(--sur2);padding:3px 8px;border-radius:4px;border:1px solid var(--bdr);letter-spacing:.5px;flex-shrink:0;}
+.name-result-info{flex:1;}
+.name-result-name{font-weight:600;font-size:13px;color:var(--ink);}
+.name-result-veh{font-size:12px;color:var(--ink3);}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD — selectores de comparativa
+   ══════════════════════════════════════════════════ */
+.dash-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding:14px 16px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;}
+.dash-sep{color:var(--ink3);font-size:12px;font-weight:500;}
+.dash-quick{display:flex;gap:6px;}
+.dash-qbtn{padding:5px 11px;border:1.5px solid var(--bdr);border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;color:var(--ink3);background:var(--sur2);font-family:'DM Sans',sans-serif;transition:all .13s;}
+.dash-qbtn:hover{border-color:var(--acc);color:var(--acc);}
+.chart-tabs{display:flex;gap:3px;}
+.chart-tab{padding:5px 11px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;color:var(--ink3);transition:all .13s;}
+.chart-tab.active{background:var(--sur3);color:var(--ink);}
+.chart-wrap{position:relative;height:210px;}
+
+/* ══════════════════════════════════════════════════
+   PATENTE CHIP
+   ══════════════════════════════════════════════════ */
+.pat{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;background:var(--sur2);padding:3px 8px;border-radius:4px;border:1px solid var(--bdr);letter-spacing:.5px;}
+
+/* ══════════════════════════════════════════════════
+   MISC
+   ══════════════════════════════════════════════════ */
+.empty{text-align:center;padding:48px 20px;color:var(--ink3);}
+.eico{font-size:34px;margin-bottom:10px;opacity:.45;}
+.etxt{font-size:13px;line-height:1.6;}
+.spin-wrap{text-align:center;padding:38px;color:var(--ink3);}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--bdr2);border-top-color:var(--acc);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:8px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;right:20px;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:9999;transform:translateY(60px);opacity:0;transition:all .25s cubic-bezier(.34,1.56,.64,1);box-shadow:var(--shL);max-width:380px;line-height:1.5;}
+.toast.show{transform:translateY(0);opacity:1;}
+.t-ok{background:var(--grn);color:#fff;}.t-err{background:var(--acc);color:#fff;}.t-info{background:var(--sur4);color:var(--ink);border:1px solid var(--bdr2);}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.divider{height:1px;background:var(--bdr);margin:14px 0;}
+.txt-sm{font-size:12px;color:var(--ink3);}
+.txt-ok{color:var(--grn);font-weight:500;}
+.fw6{font-weight:600;}.fw7{font-weight:700;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}
+.ptbl{font-size:12px;border-collapse:collapse;width:100%;}
+.ptbl th{background:var(--sur2);padding:5px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink3);border-bottom:1px solid var(--bdr);}
+.ptbl td{padding:5px 10px;border-bottom:1px solid var(--bdr);}
+.ptbl tr:last-child td{border:none;}
+
+/* ══════════════════════════════════════════════════
+   CONFIRM DIALOG
+   ══════════════════════════════════════════════════ */
+#cf-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .15s;backdrop-filter:blur(3px);}
+#cf-ov.open{opacity:1;pointer-events:all;}
+#cf-box{background:var(--sur);border:1px solid var(--bdr2);border-radius:14px;width:90%;max-width:380px;padding:26px;box-shadow:var(--shL);}
+#cf-box h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px;}
+#cf-box p{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:20px;}
+
+/* ══════════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════════ */
+@media(max-width:900px){.kpi-grid{grid-template-columns:1fr 1fr;}.g3{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){
+  .sidebar{width:58px;}
+  .sb-name,.sb-sub,.nav-label,.ni span:not(.ni-ico),.conn-txt,.sb-themes-label,.theme-btn[title]::after{display:none;}
+  .ni{justify-content:center;padding:9px 0;}
+  .ni.active::before{display:none;}
+  .theme-btns{flex-direction:column;}
+  .page{padding:12px;}
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .g2,.g3{grid-template-columns:1fr;}
+  .srv-row{grid-template-columns:1fr 56px 90px 26px;}
+}
+
+/* ══════════════════════════════════════════════════
+   IMPRESIÓN — siempre claro, independiente del tema
+   ══════════════════════════════════════════════════ */
+@media print{
+  /* Ocultar TODO excepto el documento generado */
+  body > *{display:none!important;}
+  #pdoc{display:block!important;position:fixed;top:0;left:0;width:100%;background:#fff;z-index:99999;}
+}
+#pdoc{display:none;}
+
+/* High contrast: bordes más visibles en todo */
+[data-theme="high-contrast"] .card,
+[data-theme="high-contrast"] .kpi,
+[data-theme="high-contrast"] input,
+[data-theme="high-contrast"] select,
+[data-theme="high-contrast"] textarea{border-color:#FFFF00!important;border-width:2px!important;}
+[data-theme="high-contrast"] .btn{border:2px solid currentColor!important;}
+[data-theme="high-contrast"] .ni.active{outline:2px solid #FFFF00;}
+
+/* ══ PRESUPUESTO — cliente manual ══ */
+.pres-manual-form{background:var(--ambL);border:1px solid var(--amb);border-radius:8px;padding:16px;margin-top:12px;}
+.pres-manual-form .fg label{color:var(--amb);}
+.no-found-dialog{background:var(--sur2);border:1px solid var(--bdr2);border-radius:8px;padding:16px;margin-top:12px;text-align:center;}
+.no-found-dialog p{font-size:13px;color:var(--ink2);margin-bottom:12px;line-height:1.6;}
+.no-found-dialog .row{justify-content:center;}
+/* Stepper envío */
+.send-step{padding:16px;border-bottom:1px solid var(--bdr);}
+.send-step:last-child{border-bottom:none;}
+.send-step-num{width:32px;height:32px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;flex-shrink:0;}
+.send-step-ico{font-size:28px;flex-shrink:0;}
+.send-step-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.send-step-desc{font-size:12px;color:var(--ink3);line-height:1.6;}
+
+/* ══ ALTO CONTRASTE — overrides completos ══ */
+[data-theme="high-contrast"] .kpi-lbl,
+[data-theme="high-contrast"] .kpi-delta,
+[data-theme="high-contrast"] .txt-sm,
+[data-theme="high-contrast"] .nav-label,
+[data-theme="high-contrast"] .conn-txt,
+[data-theme="high-contrast"] .tb-date,
+[data-theme="high-contrast"] th,
+[data-theme="high-contrast"] td { color:#FFFFFF !important; }
+[data-theme="high-contrast"] label { color:#FFFF00 !important; }
+[data-theme="high-contrast"] ::placeholder { color:#888888 !important; }
+[data-theme="high-contrast"] .badge { background:#FFFF00 !important; color:#000000 !important; border:none !important; }
+[data-theme="high-contrast"] .kpi-val { color:#FFFF00 !important; }
+[data-theme="high-contrast"] .trow.grand { color:#FFFF00 !important; }
+[data-theme="high-contrast"] .mono { color:#FFFFFF !important; }
+[data-theme="high-contrast"] .pat { background:#333300 !important; color:#FFFF00 !important; border-color:#FFFF00 !important; }
+[data-theme="high-contrast"] .sb-name { color:#FFFF00 !important; }
+[data-theme="high-contrast"] .sb-sub { color:#AAAAAA !important; }
+[data-theme="high-contrast"] .ni { color:#CCCCCC !important; }
+[data-theme="high-contrast"] .ni:hover { color:#FFFF00 !important; background:#222200 !important; }
+[data-theme="high-contrast"] .ni.active { color:#000000 !important; background:#FFFF00 !important; }
+[data-theme="high-contrast"] .ni.active::before { background:#FFFF00 !important; }
+[data-theme="high-contrast"] .ch h2 { color:#FFFFFF !important; }
+[data-theme="high-contrast"] .theme-btn { color:#FFFFFF !important; }
+[data-theme="high-contrast"] .theme-btn.active { background:#FFFF00 !important; color:#000000 !important; }
+[data-theme="high-contrast"] tbody tr:hover td { background:#222200 !important; }
+[data-theme="high-contrast"] .search-tab.active { background:#FFFF00 !important; color:#000000 !important; }
+[data-theme="high-contrast"] .name-result-name { color:#FFFF00 !important; }
+[data-theme="high-contrast"] .name-result-veh { color:#CCCCCC !important; }
+[data-theme="high-contrast"] .dash-qbtn:hover { color:#FFFF00 !important; border-color:#FFFF00 !important; }
+[data-theme="high-contrast"] .chart-tab.active { background:#333300 !important; color:#FFFF00 !important; }
+[data-theme="high-contrast"] .btn.b-sec { color:#FFFFFF !important; border-color:#FFFFFF !important; }
+[data-theme="high-contrast"] .btn.b-gho { color:#CCCCCC !important; border-color:#555555 !important; }
+[data-theme="high-contrast"] .btn.b-pri { background:#FFFF00 !important; color:#000000 !important; border-color:#FFFF00 !important; }
+[data-theme="high-contrast"] .ban-grn { background:#003300 !important; color:#00FF88 !important; border-color:#00FF88 !important; }
+[data-theme="high-contrast"] .ban-red { background:#330000 !important; color:#FF6666 !important; border-color:#FF6666 !important; }
+[data-theme="high-contrast"] .ban-amb { background:#332200 !important; color:#FFAA00 !important; border-color:#FFAA00 !important; }
+[data-theme="high-contrast"] .ban-blu { background:#001133 !important; color:#00AAFF !important; border-color:#00AAFF !important; }
+[data-theme="high-contrast"] select option { background:#111111; color:#FFFFFF; }
+
+.pres-mono-pat{font-family:'DM Mono',monospace!important;letter-spacing:1px;}
+
+.pres-mono{font-family:'DM Mono',monospace;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sb-top">
+    <div class="sb-brand">
+      <div class="sb-icon">🔧</div>
+      <div><div class="sb-name" id="sb-name">TallerPro</div><div class="sb-sub">Gestión de taller</div></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-group">
+      <div class="nav-label">Principal</div>
+      <div class="ni active" data-sec="dashboard"><span class="ni-ico">📊</span><span>Dashboard</span></div>
+      <div class="ni" data-sec="buscador"><span class="ni-ico">🔍</span><span>Buscador</span></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Gestión</div>
+      <div class="ni" data-sec="registro"><span class="ni-ico">👤</span><span>Registro</span></div>
+      <div class="ni" data-sec="servicio"><span class="ni-ico">🔧</span><span>Servicio</span></div>
+      <div class="ni" data-sec="gastos"><span class="ni-ico">💸</span><span>Gastos</span></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Documentos</div>
+      <div class="ni" data-sec="presupuesto"><span class="ni-ico">📋</span><span>Presupuesto</span></div>
+      <div class="ni" data-sec="imprimir"><span class="ni-ico">🖨️</span><span>Imprimir</span></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Sistema</div>
+      <div class="ni" data-sec="config"><span class="ni-ico">⚙️</span><span>Configuración</span></div>
+    </div>
+  </nav>
+
+  <!-- SELECTOR DE TEMA -->
+  <div class="sb-themes">
+    <div class="sb-themes-label">Tema visual</div>
+    <div class="theme-btns">
+      <button class="theme-btn active" data-theme="light" title="Claro" onclick="setTheme('light')">☀️</button>
+      <button class="theme-btn" data-theme="dark" title="Oscuro" onclick="setTheme('dark')">🌙</button>
+      <button class="theme-btn" data-theme="high-contrast" title="Alto contraste" onclick="setTheme('high-contrast')">⚡</button>
+      <button class="theme-btn" data-theme="large-text" title="Texto grande" onclick="setTheme('large-text')">🔡</button>
+    </div>
+  </div>
+
+  <!-- ZOOM SLIDER -->
+  <div class="sb-zoom">
+    <div class="sb-zoom-label">
+      <span>Tamaño texto</span>
+      <span class="sb-zoom-val" id="zoom-val">100%</span>
+    </div>
+    <input type="range" class="zoom-slider" id="zoom-slider" min="80" max="150" step="5" value="100" oninput="applyZoom(this.value)">
+  </div>
+  <div class="sb-foot">
+    <div class="conn"><div class="dot" id="dot"></div><div class="conn-txt" id="conn-txt">Conectando…</div></div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <div class="topbar">
+    <span class="tb-title" id="tb-title">DASHBOARD</span>
+    <div class="tb-right"><span class="tb-date" id="tb-date"></span></div>
+  </div>
+  <div class="page">
+
+<!-- ════ DASHBOARD ════ -->
+<div id="sec-dashboard" class="sec on">
+  <!-- CONTROLES DE MES Y COMPARATIVA -->
+  <div class="dash-controls">
+    <div class="fg" style="flex-direction:row;align-items:center;gap:8px;">
+      <label style="text-transform:none;letter-spacing:0;font-size:12px;white-space:nowrap;">Mes</label>
+      <input type="month" id="dash-mes-a" style="width:auto;padding:6px 10px;" onchange="dashLoad(true)">
+    </div>
+    <!-- Toggle comparativa -->
+    <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--ink2);user-select:none;">
+      <input type="checkbox" id="dash-toggle-comp" onchange="dashToggleComp()" style="width:auto;accent-color:var(--acc);cursor:pointer;">
+      Comparar con otro mes
+    </label>
+    <!-- Panel comparativa — oculto por defecto -->
+    <div id="dash-comp-panel" style="display:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="dash-sep">vs</div>
+      <div class="fg" style="flex-direction:row;align-items:center;gap:8px;">
+        <label style="text-transform:none;letter-spacing:0;font-size:12px;white-space:nowrap;">Mes B</label>
+        <input type="month" id="dash-mes-b" style="width:auto;padding:6px 10px;" onchange="dashLoad(true)">
+      </div>
+      <div class="dash-quick">
+        <button class="dash-qbtn" onclick="dashQuick('prev')">← Mes anterior</button>
+        <button class="dash-qbtn" onclick="dashQuick('year')">Año pasado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-icon" style="background:var(--accL);">💰</div><div class="kpi-val" id="kpi-ing">—</div><div class="kpi-lbl">Ingresos mes A</div><div class="kpi-delta" id="kpi-ing-d"></div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:var(--accL);">📉</div><div class="kpi-val" id="kpi-gas">—</div><div class="kpi-lbl">Gastos mes A</div><div class="kpi-delta" id="kpi-gas-d"></div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:var(--grnL);">⚖️</div><div class="kpi-val" id="kpi-bal">—</div><div class="kpi-lbl">Balance mes A</div><div class="kpi-delta" id="kpi-bal-d"></div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:var(--bluL);">🚗</div><div class="kpi-val" id="kpi-veh">—</div><div class="kpi-lbl">Vehículos atendidos</div><div class="kpi-delta" id="kpi-veh-d"></div></div>
+  </div>
+
+  <!-- GRÁFICOS -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;">
+    <div class="card" style="margin:0;">
+      <div class="ch">
+        <h2>Ingresos comparados</h2>
+        <div class="chart-tabs">
+          <div class="chart-tab active" onclick="dashPeriod('semana',this)">Semana</div>
+          <div class="chart-tab" onclick="dashPeriod('dia',this)">Día</div>
+        </div>
+      </div>
+      <div class="cb"><div class="chart-wrap"><canvas id="chart-ing"></canvas></div></div>
+    </div>
+    <div class="card" style="margin:0;">
+      <div class="ch"><h2>Balance mes A</h2></div>
+      <div class="cb">
+        <div class="chart-wrap" style="height:170px;"><canvas id="chart-bal"></canvas></div>
+        <div id="bal-detail" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÚLTIMOS SERVICIOS -->
+  <div class="card">
+    <div class="ch"><h2>Últimos servicios — Mes A</h2>
+      <button class="btn b-sec b-sm" onclick="navTo('servicio')">+ Nuevo servicio</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Fecha</th><th>Patente</th><th>Descripción</th><th class="tr">Monto</th></tr></thead>
+      <tbody id="dash-rec"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ════ BUSCADOR ════ -->
+<div id="sec-buscador" class="sec">
+  <div class="card">
+    <div class="ch"><h2>Buscar vehículo</h2></div>
+    <div class="cb">
+      <!-- Tabs de tipo de búsqueda -->
+      <div class="search-tabs">
+        <button class="search-tab active" onclick="busSetTab('patente',this)">🔑 Por patente</button>
+        <button class="search-tab" onclick="busSetTab('nombre',this)">👤 Por nombre / RUT</button>
+      </div>
+
+      <!-- Búsqueda por patente -->
+      <div id="bus-tab-patente">
+        <div class="row">
+          <div class="fg" style="flex:0 0 210px;">
+            <label>Patente</label>
+            <input id="b-pat" maxlength="8" placeholder="Ej: EK7422" style="text-transform:uppercase;font-family:'DM Mono',monospace;font-size:15px;font-weight:500;letter-spacing:1px;">
+          </div>
+          <div style="padding-top:20px;"><button class="btn b-pri" onclick="buscarPat()">Buscar</button></div>
+        </div>
+      </div>
+
+      <!-- Búsqueda por nombre/RUT -->
+      <div id="bus-tab-nombre" style="display:none;">
+        <div class="row">
+          <div class="fg" style="flex:1;max-width:400px;">
+            <label>Nombre o RUT del cliente</label>
+            <input id="b-nombre" placeholder="Ej: Juan Pérez o 12.345.678-9" oninput="buscarNombreDebounce()">
+          </div>
+          <div style="padding-top:20px;"><button class="btn b-pri" onclick="buscarNombre()">Buscar</button></div>
+        </div>
+        <div id="nombre-results" class="name-results" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultado del buscador -->
+  <div id="b-result" style="display:none;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+      <div class="card" style="margin:0;"><div class="ch"><h2>👤 Cliente</h2><button class="btn b-sec b-sm" onclick="navTo('registro')">Editar</button></div><div class="cb" id="b-cli" style="line-height:2;font-size:13px;"></div></div>
+      <div class="card" style="margin:0;"><div class="ch"><h2>🚗 Vehículo</h2></div><div class="cb" id="b-veh" style="line-height:2;font-size:13px;"></div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Historial de trabajos</h2>
+        <div class="row"><span class="txt-sm" id="b-count"></span>
+          <button class="btn b-pri b-sm" onclick="irServicioDesde()">+ Nuevo servicio</button>
+          <button class="btn b-sec b-sm" onclick="irImprimirDesde()">🖨️ Imprimir</button>
+        </div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Fecha</th><th>Km</th><th>Trabajo realizado</th><th class="tr">Valor</th></tr></thead><tbody id="b-hist"></tbody></table></div>
+    </div>
+  </div>
+  <div id="b-empty" class="empty" style="display:none;"><div class="eico">🔍</div><div class="etxt" id="b-empty-txt">Ingresa una patente para buscar</div></div>
+</div>
+
+<!-- ════ REGISTRO ════ -->
+<div id="sec-registro" class="sec">
+  <div class="card" style="max-width:700px;">
+    <div class="ch">
+      <h2 id="reg-tit">Nuevo cliente / vehículo</h2>
+      <div class="row">
+        <input id="reg-search" placeholder="Buscar patente existente…" style="width:180px;text-transform:uppercase;font-family:'DM Mono',monospace;" oninput="regSearch(this.value)">
+        <button class="btn b-sec b-sm" onclick="regSearch(document.getElementById('reg-search').value,true)">Cargar</button>
+      </div>
+    </div>
+    <div class="cb">
+      <div class="g2 mt8">
+        <div class="fg"><label>Patente *</label><input id="r-pat" placeholder="EK7422" style="text-transform:uppercase;font-family:'DM Mono',monospace;font-size:15px;font-weight:500;letter-spacing:1px;"></div>
+        <div class="fg"><label>Nombre completo *</label><input id="r-nom" placeholder="Nombre del propietario" style="text-transform:uppercase;"></div>
+        <div class="fg"><label>RUT</label><input id="r-rut" placeholder="12.345.678-9"></div>
+        <div class="fg"><label>Teléfono</label><input id="r-tel" placeholder="+56 9 1234 5678"></div>
+        <div class="fg full"><label>Dirección</label><input id="r-dir" placeholder="Calle y número, ciudad" style="text-transform:uppercase;"></div>
+        <div class="fg full"><label>Email</label><input id="r-email" type="email" placeholder="correo@cliente.com"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="g3">
+        <div class="fg"><label>Marca</label><input id="r-mar" style="text-transform:uppercase;" placeholder="VOLKSWAGEN"></div>
+        <div class="fg"><label>Modelo</label><input id="r-mod" style="text-transform:uppercase;" placeholder="ESCARABAJO"></div>
+        <div class="fg"><label>Año</label><input id="r-ano" type="number" placeholder="1970" min="1900" max="2035"></div>
+        <div class="fg"><label>Color</label><input id="r-col" style="text-transform:uppercase;" placeholder="NEGRO"></div>
+        <div class="fg"><label>Km actual</label><input id="r-km" type="number" placeholder="50000"></div>
+        <div></div>
+        <div class="fg"><label>Motor N°</label><input id="r-mot" placeholder="Número de motor"></div>
+        <div class="fg"><label>Chasis N°</label><input id="r-cha" placeholder="Número de chasis"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="row"><button class="btn b-pri" onclick="regGuardar()">💾 Guardar</button><button class="btn b-gho" onclick="regLimpiar()">Limpiar</button><span class="txt-sm" id="r-st"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SERVICIO ════ -->
+<div id="sec-servicio" class="sec">
+  <div style="display:grid;grid-template-columns:1fr 290px;gap:16px;">
+    <div>
+      <div class="card">
+        <div class="ch"><h2>Datos del servicio</h2></div>
+        <div class="cb">
+          <div class="g3">
+            <div class="fg" style="grid-column:1/3;">
+              <label>Patente *</label>
+              <div class="row" style="gap:6px;">
+                <input id="s-pat" placeholder="EK7422" style="text-transform:uppercase;font-family:'DM Mono',monospace;font-size:15px;font-weight:500;letter-spacing:1px;" oninput="srvLoad()">
+                <button class="btn b-sec b-sm" onclick="srvLoad(true)">Verificar</button>
+              </div>
+            </div>
+            <div class="fg"><label>Fecha *</label><input id="s-fec" type="date"></div>
+            <div class="fg"><label>Kilometraje *</label><input id="s-km" type="number" placeholder="Km al ingreso"></div>
+          </div>
+          <div id="s-ban" style="display:none;margin-top:12px;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>Trabajos realizados</h2><div class="row" style="gap:6px;"><button class="btn b-gho b-sm" onclick="srvLimpiar()" title="Borrar todo">🗑️ Borrar todo</button><button class="add-header-btn" onclick="srvAddHeader()">📂 Nueva sección</button><button class="btn b-sec b-sm" onclick="srvAdd()">+ Agregar ítem</button></div></div>
+        <div class="cb">
+          <div style="display:grid;grid-template-columns:1fr 64px 110px 28px;gap:8px;margin-bottom:5px;">
+            <span class="txt-sm">Descripción</span><span class="txt-sm">Cant.</span><span class="txt-sm">Valor unit.</span><span></span>
+          </div>
+          <div id="s-items"></div>
+          <div id="s-totals" class="totals"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="position:sticky;top:10px;margin:0;">
+        <div class="ch"><h2>Resumen</h2></div>
+        <div id="s-res" style="padding:16px;"></div>
+        <div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:8px;">
+          <button class="btn b-pri" style="justify-content:center;" onclick="srvGuardar()">💾 Guardar servicio</button>
+          <button class="btn b-sec" style="justify-content:center;" onclick="srvImprimir()">🖨️ Vista previa / imprimir</button>
+          <button class="btn b-gho" style="justify-content:center;" onclick="srvLimpiar()">Limpiar formulario</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ GASTOS ════ -->
+<div id="sec-gastos" class="sec">
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;">
+    <div>
+      <div class="card">
+        <div class="ch"><h2>Registro de gastos</h2>
+          <div class="row">
+            <input id="gas-mes" type="month" style="width:auto;padding:6px 10px;" onchange="gasCargar()">
+            <button class="btn b-pri b-sm" onclick="gasAbrir()">+ Nuevo gasto</button>
+          </div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Tipo</th><th class="tr">Monto</th><th></th></tr></thead>
+          <tbody id="gas-tabla"></tbody>
+        </table></div>
+        <div id="gas-empty" class="empty" style="display:none;"><div class="eico">💸</div><div class="etxt">Sin gastos este mes</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="position:sticky;top:10px;margin:0;">
+        <div class="ch"><h2>Resumen del mes</h2></div>
+        <div class="cb" id="gas-resumen"><div class="empty"><div class="etxt">Selecciona un mes</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════ PRESUPUESTO ════ -->
+<div id="sec-presupuesto" class="sec">
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;">
+    <div>
+      <!-- Buscar cliente -->
+      <div class="card">
+        <div class="ch"><h2>Cliente y vehículo</h2></div>
+        <div class="cb">
+          <div class="search-tabs" style="margin-bottom:12px;">
+            <button class="search-tab active" onclick="presSetTab('patente',this)">🔑 Por patente</button>
+            <button class="search-tab" onclick="presSetTab('nombre',this)">👤 Por nombre / RUT</button>
+          </div>
+          <div id="pres-tab-patente">
+            <div class="row">
+              <div class="fg" style="flex:0 0 200px;">
+                <label>Patente</label>
+                <input id="p-pat" maxlength="8" placeholder="Ej: EK7422" style="text-transform:uppercase;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;letter-spacing:1px;">
+              </div>
+              <div style="padding-top:20px;"><button class="btn b-pri b-sm" onclick="presCargarPat()">Buscar</button></div>
+            </div>
+          </div>
+          <div id="pres-tab-nombre" style="display:none;">
+            <div class="row">
+              <div class="fg" style="flex:1;max-width:380px;">
+                <label>Nombre o RUT</label>
+                <input id="p-nombre" placeholder="Ej: Juan Pérez o 12.345.678-9" oninput="presNombreDebounce()">
+              </div>
+              <div style="padding-top:20px;"><button class="btn b-pri b-sm" onclick="presCargarNombre()">Buscar</button></div>
+            </div>
+            <div id="pres-nombre-results" class="name-results" style="display:none;"></div>
+          </div>
+          <!-- Banner cliente cargado -->
+          <div id="p-ban" style="display:none;margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Ítems del presupuesto -->
+      <div class="card">
+        <div class="ch">
+          <h2>Ítems del presupuesto</h2>
+          <div class="row" style="gap:6px;">
+            <button class="btn b-gho b-sm" onclick="presLimpiar()" title="Borrar todo">🗑️ Borrar todo</button>
+            <button class="add-header-btn" onclick="presAddHeader()">📂 Nueva sección</button>
+            <button class="btn b-sec b-sm" onclick="presAdd()">+ Agregar ítem</button>
+          </div>
+        </div>
+        <div class="cb">
+          <div style="display:grid;grid-template-columns:1fr 64px 110px 28px;gap:8px;margin-bottom:5px;">
+            <span class="txt-sm">Descripción</span><span class="txt-sm">Cant.</span><span class="txt-sm">Valor unit.</span><span></span>
+          </div>
+          <div id="p-items"></div>
+          <div id="p-totals" class="totals"></div>
+        </div>
+      </div>
+
+
+    </div>
+
+    <!-- Panel derecho -->
+    <div>
+      <div class="card" style="position:sticky;top:10px;margin:0;">
+        <div class="ch"><h2>Resumen del cliente</h2></div>
+        <div id="p-res" style="padding:16px;">
+          <div class="empty"><div class="etxt">Busca un cliente para comenzar</div></div>
+        </div>
+        <div style="border-top:1px solid var(--bdr);">
+          <!-- PASO 1 -->
+          <div class="send-step">
+            <div class="row" style="gap:12px;margin-bottom:10px;">
+              <div class="send-step-num">1</div>
+              <div class="send-step-ico">🖨️</div>
+              <div>
+                <div class="send-step-title">Genera el PDF</div>
+                <div class="send-step-desc">Haz clic para ver el presupuesto en pantalla y luego imprimirlo o guardarlo como PDF.</div>
+              </div>
+            </div>
+            <button class="btn b-pri" style="width:100%;justify-content:center;font-size:14px;padding:10px;" onclick="presImprimir()">
+              🖨️ Ver e imprimir presupuesto
+            </button>
+          </div>
+          <!-- PASO 2 -->
+          <div class="send-step">
+            <div class="row" style="gap:12px;margin-bottom:10px;">
+              <div class="send-step-num">2</div>
+              <div class="send-step-ico">✉️</div>
+              <div>
+                <div class="send-step-title">Envía por correo</div>
+                <div class="send-step-desc">El presupuesto llega automáticamente al cliente por Gmail. No necesitas hacer nada más.</div>
+              </div>
+            </div>
+            <div class="fg" style="margin-bottom:8px;">
+              <label>Correo del cliente</label>
+              <input id="p-email" type="email" placeholder="ejemplo@correo.com" style="font-size:14px;">
+            </div>
+            <button class="btn b-grn" style="width:100%;justify-content:center;font-size:14px;padding:10px;" onclick="presEnviarGmail()">
+              ✉️ Enviar presupuesto por Gmail
+            </button>
+          </div>
+          <!-- Limpiar -->
+          <div style="padding:12px 16px;">
+            <button class="btn b-gho" style="width:100%;justify-content:center;" onclick="presLimpiar()">🗑️ Limpiar y comenzar de nuevo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ IMPRIMIR ════ -->
+<div id="sec-imprimir" class="sec">
+  <div style="max-width:720px;">
+    <div class="card">
+      <div class="ch"><h2>Seleccionar servicio a imprimir</h2></div>
+      <div class="cb">
+        <div class="g2">
+          <div class="fg"><label>Patente</label><input id="i-pat" placeholder="Ej: EK7422" style="text-transform:uppercase;" class="pres-mono"></div>
+          <div class="fg"><label>Fecha (vacío = último servicio)</label><input id="i-fec" type="date"></div>
+        </div>
+        <div class="row mt12"><button class="btn b-pri" onclick="impBuscar()">Buscar</button></div>
+      </div>
+    </div>
+    <div id="i-prev" style="display:none;">
+      <div class="card">
+        <div class="ch"><h2>Vista previa</h2>
+          <div class="row">
+            <select id="i-sel" style="width:auto;padding:7px 10px;" onchange="impRender()"></select>
+            <button class="btn b-pri b-sm" onclick="impPrint()">🖨️ Imprimir</button>
+          </div>
+        </div>
+        <!-- Preview siempre sobre fondo blanco -->
+        <div style="padding:18px;background:#fff;border-radius:0 0 10px 10px;">
+          <div id="i-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CONFIGURACIÓN ════ -->
+<div id="sec-config" class="sec">
+  <div style="max-width:640px;">
+    <div class="card" id="cfg-step1">
+      <div class="ch"><h2>🔗 Conectar con Google Sheets</h2></div>
+      <div class="cb">
+        <div class="fg"><label>URL del Web App</label>
+          <input id="c-url" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+          <span class="txt-sm mt8">Pega la URL que obtienes al publicar el script como Web App</span>
+        </div>
+        <div class="row mt12"><button class="btn b-pri" onclick="cfgConectar()">Conectar</button><span id="c-test" class="txt-sm"></span></div>
+      </div>
+    </div>
+    <div id="cfg-step2" style="display:none;">
+      <div class="card">
+        <div class="ch"><h2>⚙️ Datos del taller</h2><span class="txt-sm txt-ok">✓ Guardado en Google Sheets</span></div>
+        <div class="cb">
+          <div class="g2">
+            <div class="fg full"><label>Nombre del taller</label><input id="c-nom" placeholder="Taller Mecánico Don Juan"></div>
+            <div class="fg full"><label>Dirección</label><input id="c-dir" placeholder="Av. Principal 123, Santiago"></div>
+            <div class="fg"><label>Teléfono</label><input id="c-tel" placeholder="+56 2 1234 5678"></div>
+            <div class="fg"><label>IVA (%)</label><input id="c-iva" type="number" value="19" min="0" max="100"></div>
+            <div class="fg full"><label>Pie de presupuesto</label><textarea id="c-pie" placeholder="Garantía: 3 meses en mano de obra. Válido por 30 días."></textarea></div>
+          </div>
+          <div class="mt12"><button class="btn b-pri" onclick="cfgGuardar()">💾 Guardar configuración</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>📥 Importar datos históricos</h2></div>
+        <div class="cb">
+          <div class="ban ban-blu">Sube tu archivo <strong>.xlsm / .xlsx</strong> — detecta automáticamente las hojas <strong>Maestro</strong> y <strong>Datos</strong>.</div>
+          <button class="btn b-sec mt12" onclick="document.getElementById('imp-file').click()">📂 Seleccionar archivo Excel</button>
+          <input type="file" id="imp-file" accept=".xlsx,.xlsm" style="display:none;" onchange="impCargar(this)">
+          <div id="imp-area" style="display:none;margin-top:14px;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h2>🔗 Cambiar URL de conexión</h2></div>
+        <div class="cb">
+          <div class="fg"><label>URL actual</label><input id="c-url2" type="url"></div>
+          <div class="row mt12"><button class="btn b-sec" onclick="cfgCambiarUrl()">Actualizar URL</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div><!-- /page -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ══ MODAL GASTO ══ -->
+<div class="ov" id="modal-gasto">
+  <div class="modal">
+    <div class="mh"><h2>Registrar gasto</h2><button class="cls" onclick="closeOv('modal-gasto')">×</button></div>
+    <div class="mb">
+      <div class="g2">
+        <div class="fg"><label>Fecha *</label><input id="g-fec" type="date"></div>
+        <div class="fg"><label>Tipo *</label>
+          <select id="g-tipo"><option value="fijo">Fijo (mensual/semanal)</option><option value="variable">Variable (diario/esporádico)</option></select>
+        </div>
+        <div class="fg"><label>Categoría *</label>
+          <select id="g-cat">
+            <option value="arriendo">Arriendo</option><option value="servicios">Servicios básicos</option>
+            <option value="remuneraciones">Remuneraciones</option><option value="repuestos">Repuestos / insumos</option>
+            <option value="herramientas">Herramientas / equipos</option><option value="combustible">Combustible</option>
+            <option value="publicidad">Publicidad</option><option value="impuestos">Impuestos</option><option value="otros">Otros</option>
+          </select>
+        </div>
+        <div class="fg"><label>Monto *</label><input id="g-monto" type="number" placeholder="0" min="0"></div>
+        <div class="fg full"><label>Descripción</label><input id="g-desc" placeholder="Detalle del gasto…" style="text-transform:uppercase;"></div>
+        <div class="fg"><label>Forma de pago</label>
+          <select id="g-pago"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option><option value="tarjeta">Tarjeta</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn b-gho" onclick="closeOv('modal-gasto')">Cancelar</button><button class="btn b-pri" onclick="gasGuardar()">Guardar gasto</button></div>
+  </div>
+</div>
+
+<!-- ══ MODAL PRINT ══ -->
+<div class="ov" id="print-modal">
+  <div class="modal" style="max-width:720px;">
+    <div class="mh"><h2>Vista previa del presupuesto</h2><button class="cls" onclick="closeOv('print-modal')">×</button></div>
+    <!-- Siempre fondo blanco, independiente del tema activo -->
+    <div style="padding:20px;background:#fff;border-radius:0 0 14px 14px;" id="pm-body"></div>
+    <div class="mf no-print">
+      <button class="btn b-gho" onclick="closeOv('print-modal')">Cerrar</button>
+      <button class="btn b-pri" onclick="doPrint()">🖨️ Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRM ══ -->
+<div id="cf-ov">
+  <div id="cf-box">
+    <h3 id="cf-title">¿Salir sin guardar?</h3>
+    <p id="cf-msg">Tienes datos ingresados que no han sido guardados.</p>
+    <div class="row"><button class="btn b-gho" onclick="cfReject()">Quedarme aquí</button><button class="btn b-pri" onclick="cfAccept()">Salir sin guardar</button></div>
+  </div>
+</div>
+
+<div id="pdoc"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════════════════
+//  CONSTANTES Y ESTADO
+// ══════════════════════════════════════════════════════════════════
+const LS_URL   = 'tp_url_v4';
+// ─── CONFIGURACIÓN HARDCODED ────────────────────────────────────
+// Pega aquí la URL de tu Google Apps Script Web App.
+// Con esto cualquier dispositivo funciona sin necesidad de configurar.
+// Ejemplo: 'https://script.google.com/macros/s/XXXXX/exec'
+const HARDCODED_URL = 'https://script.google.com/macros/s/AKfycbyJeT7o-czCnj6GZF1AiBWs7sMn0nlJ40lJ8vtNd8PKc4EFMzuQMSWb1igQ-18FI4hV_g/exec';
+const LS_THEME = 'tp_theme';
+let API_URL    = HARDCODED_URL;
+let CFG        = {};
+let CONNECTED  = false;
+let currentSec = 'dashboard';
+let curPat     = '';          // patente seleccionada en buscador — NO se propaga automáticamente
+let srvItems   = [], srvCli = null;
+let impData    = null, impPrevData = null, printHTML = '';
+let cfResolve  = null;
+let gasData    = [];
+let chartIng   = null, chartBal = null;
+let dashCache  = { a: null, b: null };
+let dashPeriodMode = 'semana';
+let busNombreTimer = null;
+
+const CAT_LABELS = {arriendo:'Arriendo',servicios:'Servicios',remuneraciones:'Remuneraciones',repuestos:'Repuestos',herramientas:'Herramientas',combustible:'Combustible',publicidad:'Publicidad',impuestos:'Impuestos',otros:'Otros'};
+const CAT_COLORS = {arriendo:'#4A9EFF',servicios:'#A78BFA',remuneraciones:'#F5A623',repuestos:'#C03020',herramientas:'#2ECC8A',combustible:'#F59E0B',publicidad:'#EC4899',impuestos:'#6366F1',otros:'#9A9CB0'};
+const TITLES    = {dashboard:'DASHBOARD',buscador:'BUSCADOR',registro:'REGISTRO',servicio:'SERVICIO',gastos:'GASTOS',presupuesto:'PRESUPUESTO',imprimir:'IMPRIMIR',config:'CONFIGURACIÓN'};
+
+// ══════════════════════════════════════════════════════════════════
+//  TEMAS DE ACCESIBILIDAD
+// ══════════════════════════════════════════════════════════════════
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(LS_THEME, theme);
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+  // Regenerar gráficos con colores del nuevo tema si están activos
+  if (chartIng || chartBal) setTimeout(() => { if (dashCache.a) renderDashUI(dashCache.a, dashCache.b); }, 50);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(LS_THEME) || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === saved));
+}
+
+// Atajos de teclado Alt+1/2/3/4
+document.addEventListener('keydown', e => {
+  if (!e.altKey) return;
+  if (e.key === '1') setTheme('light');
+  if (e.key === '2') setTheme('dark');
+  if (e.key === '3') setTheme('high-contrast');
+  if (e.key === '4') setTheme('large-text');
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  NAVEGACIÓN
+// ══════════════════════════════════════════════════════════════════
+document.querySelectorAll('.ni').forEach(el => el.addEventListener('click', () => tryNavTo(el.dataset.sec)));
+
+async function tryNavTo(sec) {
+  if (sec === currentSec) return;
+  if (currentSec === 'servicio' && srvHasDatos()) {
+    if (!await confirm2('¿Salir sin guardar?', 'Tienes trabajos ingresados que no se han guardado.')) return;
+  }
+  if (currentSec === 'registro' && regHasDatos()) {
+    if (!await confirm2('¿Salir sin guardar?', 'Tienes datos del cliente/vehículo que no se han guardado.')) return;
+  }
+  doNavTo(sec);
+}
+
+function navTo(sec) { tryNavTo(sec); }
+
+function doNavTo(sec) {
+  // Limpiar sección que se abandona
+  if (currentSec === 'servicio') srvLimpiar(true);
+  if (currentSec === 'registro') regLimpiar(true);
+  if (currentSec === 'buscador') busLimpiarUI();
+  if (currentSec === 'imprimir') impLimpiar();
+
+  currentSec = sec;
+  document.querySelectorAll('.ni').forEach(n => n.classList.toggle('active', n.dataset.sec === sec));
+  document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === 'sec-' + sec));
+  document.getElementById('tb-title').textContent = TITLES[sec] || sec.toUpperCase();
+
+  if (sec === 'dashboard')   dashLoad();
+  if (sec === 'servicio')    srvInit();
+  if (sec === 'config')      cfgInit();
+  if (sec === 'imprimir')    impInit();
+  if (sec === 'gastos')      gasInit();
+  if (sec === 'presupuesto') presInit();
+  // NOTA: curPat NO se propaga automáticamente al navegar.
+  // Solo se usa cuando el usuario presiona explícitamente "Nuevo servicio" o "Imprimir" desde el buscador.
+}
+
+// Botones explícitos desde el buscador — el usuario sabe lo que hace
+function irServicioDesde() {
+  doNavTo('servicio');
+  if (curPat) { document.getElementById('s-pat').value = curPat; srvLoad(true); }
+}
+function irImprimirDesde() {
+  doNavTo('imprimir');
+  if (curPat) { document.getElementById('i-pat').value = curPat; impBuscar(); }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CONFIRM DIALOG
+// ══════════════════════════════════════════════════════════════════
+function confirm2(t, m) {
+  return new Promise(r => {
+    document.getElementById('cf-title').textContent = t;
+    document.getElementById('cf-msg').textContent   = m;
+    document.getElementById('cf-ov').classList.add('open');
+    cfResolve = r;
+  });
+}
+function cfAccept() { document.getElementById('cf-ov').classList.remove('open'); if (cfResolve) cfResolve(true);  cfResolve = null; }
+function cfReject()  { document.getElementById('cf-ov').classList.remove('open'); if (cfResolve) cfResolve(false); cfResolve = null; }
+
+// ══════════════════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════════════════
+function toast(msg, type='ok', ms=3200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show t-' + type;
+  clearTimeout(t._to); t._to = setTimeout(() => t.classList.remove('show'), ms);
+}
+function fmt(n)  { return Number(n || 0).toLocaleString('es-CL'); }
+function fmtM(n) { return '$' + fmt(n); }
+function fmtFecha(v) {
+  if (!v) return '—';
+  const s = String(v).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return String(v);
+  const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`;
+}
+function hoy() {
+  const d = new Date();
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+function hoyISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function mesActualISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+function mesPrevISO(base) {
+  const [y, m] = (base || mesActualISO()).split('-').map(Number);
+  const d = new Date(y, m - 2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+function fmtMesLabel(v) {
+  if (!v) return '—';
+  const [y, m] = v.split('-').map(Number);
+  const meses = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  return `${meses[m]} ${y}`;
+}
+function uid() { return Math.random().toString(36).slice(2, 8); }
+function openOv(id)  { document.getElementById(id).classList.add('open'); }
+function closeOv(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.ov').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeOv(o.id); }));
+function setDot(s) {
+  document.getElementById('dot').className = 'dot' + (s ? ' ' + s : '');
+  document.getElementById('conn-txt').textContent = s === 'on' ? 'Google Sheets ✓' : s === 'err' ? 'Sin conexión' : 'Sin configurar';
+}
+function mkLoad(t) { const d = document.createElement('div'); d.className = 'spin-wrap'; d.innerHTML = `<span class="spin"></span>${t}`; return d; }
+function delta(a, b) {
+  if (!b || b === 0) return { pct: null, dir: 'neu' };
+  const pct = Math.round((a - b) / Math.abs(b) * 100);
+  return { pct, dir: pct > 0 ? 'up' : pct < 0 ? 'dn' : 'neu' };
+}
+function fmtDelta(d) {
+  if (d.pct === null) return '';
+  const arrow = d.dir === 'up' ? '↑' : d.dir === 'dn' ? '↓' : '→';
+  return `${arrow} ${Math.abs(d.pct)}%`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  API
+// ══════════════════════════════════════════════════════════════════
+async function apiFetch(url, opts = {}) {
+  let res;
+  try { res = await fetch(url, opts); }
+  catch (e) { throw new Error('Sin conexión a internet o URL incorrecta. (' + e.message + ')'); }
+  let json;
+  try { json = await res.json(); }
+  catch (e) { throw new Error('Respuesta inesperada del servidor (HTTP ' + res.status + '). Verifica la URL del script.'); }
+  if (json.error) throw new Error(json.error);
+  return json;
+}
+async function apiGET(a, p = {}) {
+  if (!API_URL) throw new Error('Primero conecta Google Sheets en Configuración.');
+  return apiFetch(API_URL + '?' + new URLSearchParams({ action: a, ...p }));
+}
+async function apiPOST(a, b = {}) {
+  if (!API_URL) throw new Error('Primero conecta Google Sheets en Configuración.');
+  return apiFetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: a, ...b }) });
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════════
+async function init() {
+  initTheme();
+  initZoom();
+  const d = new Date();
+  document.getElementById('tb-date').textContent = d.toLocaleDateString('es-CL', { weekday:'long', day:'numeric', month:'long' });
+  setDot('');
+  if (!API_URL) { document.getElementById('conn-txt').textContent = 'Sin configurar'; doNavTo('config'); return; }
+  try {
+    const r = await apiGET('getConfig');
+    CFG = r.config || {}; aplicarCFG(); CONNECTED = true; setDot('on');
+    if (currentSec === 'dashboard') dashLoad();
+  } catch (e) {
+    CONNECTED = false; setDot('err');
+    toast('No se pudo conectar con Google Sheets.', 'err', 5000);
+  }
+}
+function aplicarCFG() { document.getElementById('sb-name').textContent = CFG.nombre || 'TallerPro'; }
+
+// ══════════════════════════════════════════════════════════════════
+//  DASHBOARD CON COMPARATIVA
+// ══════════════════════════════════════════════════════════════════
+function dashInitDates() {
+  const ma = document.getElementById('dash-mes-a');
+  const mb = document.getElementById('dash-mes-b');
+  if (!ma.value) ma.value = mesActualISO();
+  if (!mb.value) mb.value = mesPrevISO(ma.value);
+}
+
+function dashQuick(mode) {
+  const ma = document.getElementById('dash-mes-a');
+  const cur = mesActualISO();
+  if (mode === 'prev')  { document.getElementById('dash-mes-b').value = mesPrevISO(ma.value || cur); }
+  if (mode === 'year')  {
+    const parts = (ma.value || cur).split('-');
+    document.getElementById('dash-mes-b').value = (parseInt(parts[0])-1) + '-' + parts[1];
+  }
+  dashLoad(true);
+}
+
+async function dashLoad(userTriggered) {
+  if (!CONNECTED) return;
+  // Si el usuario no acaba de interactuar con los controles,
+  // resetear siempre al mes actual con comparativa desactivada
+  if (!userTriggered) {
+    document.getElementById('dash-mes-a').value = mesActualISO();
+    document.getElementById('dash-toggle-comp').checked = false;
+    document.getElementById('dash-comp-panel').style.display = 'none';
+    document.getElementById('dash-mes-b').value = '';
+  }
+  const mesA = document.getElementById('dash-mes-a').value;
+  const compActivo = document.getElementById('dash-toggle-comp').checked;
+  const mesB = compActivo ? document.getElementById('dash-mes-b').value : null;
+  const label = mesB ? fmtMesLabel(mesA) + ' vs ' + fmtMesLabel(mesB) : fmtMesLabel(mesA);
+  const lo = mkLoad('Cargando ' + label + '…');
+  document.getElementById('sec-dashboard').prepend(lo);
+  try {
+    const [rA, rB] = await Promise.all([
+      apiGET('getDashboard', { mes: mesA }),
+      mesB ? apiGET('getDashboard', { mes: mesB }) : Promise.resolve(null)
+    ]);
+    lo.remove();
+    dashCache = { a: rA, b: rB };
+    renderDashUI(rA, rB);
+  } catch (e) {
+    lo.remove();
+    toast(e.message, 'err', 6000);
+  }
+}
+
+function renderDashUI(rA, rB) {
+  // Si no hay datos en absoluto para el mes A, mostrar mensaje amigable
+  if (!rA || ((!rA.totalIngresos) && (!rA.totalGastos) && (!rA.vehiculosAtendidos) && (!rA.recientes || !rA.recientes.length))) {
+    document.getElementById('kpi-ing').textContent = '$0';
+    document.getElementById('kpi-gas').textContent = '$0';
+    document.getElementById('kpi-bal').textContent = '$0';
+    document.getElementById('kpi-veh').textContent = '0';
+    ['kpi-ing-d','kpi-gas-d','kpi-bal-d','kpi-veh-d'].forEach(function(id){
+      var el = document.getElementById(id);
+      el.className = 'kpi-delta neu';
+      el.innerHTML = '<span style="color:var(--ink3);">Sin datos este período</span>';
+    });
+    // Limpiar gráficos
+    if (chartIng) { chartIng.destroy(); chartIng = null; }
+    if (chartBal) { chartBal.destroy(); chartBal = null; }
+    var ctxI = document.getElementById('chart-ing');
+    var ctxB = document.getElementById('chart-bal');
+    ctxI.parentElement.innerHTML = '<div class="empty" style="padding:30px;"><div class="eico">📊</div><div class="etxt">Sin trabajos registrados en este período</div></div>';
+    ctxB.parentElement.innerHTML = '<div class="empty" style="padding:24px;"><div class="etxt">Sin datos</div></div>';
+    document.getElementById('bal-detail').innerHTML = '';
+    renderDashRec([]);
+    return;
+  }
+  // KPIs con variación
+  const kpis = [
+    { id: 'kpi-ing', did: 'kpi-ing-d', va: rA.totalIngresos||0, vb: rB?.totalIngresos||0, fmt: fmtM },
+    { id: 'kpi-gas', did: 'kpi-gas-d', va: rA.totalGastos||0,   vb: rB?.totalGastos||0,   fmt: fmtM },
+    { id: 'kpi-bal', did: 'kpi-bal-d', va: (rA.totalIngresos||0)-(rA.totalGastos||0), vb: rB?(rB.totalIngresos||0)-(rB.totalGastos||0):0, fmt: fmtM },
+    { id: 'kpi-veh', did: 'kpi-veh-d', va: rA.vehiculosAtendidos||0, vb: rB?.vehiculosAtendidos||0, fmt: v=>String(v) },
+  ];
+  const mesALabel = fmtMesLabel(document.getElementById('dash-mes-a').value);
+  const mesBLabel = fmtMesLabel(document.getElementById('dash-mes-b').value);
+
+  kpis.forEach(k => {
+    document.getElementById(k.id).textContent = k.fmt(k.va);
+    if (k.id === 'kpi-bal') document.getElementById(k.id).style.color = k.va >= 0 ? 'var(--grn)' : 'var(--acc)';
+    const d = delta(k.va, k.vb);
+    const el = document.getElementById(k.did);
+    el.className = 'kpi-delta ' + d.dir;
+    el.innerHTML = rB ? `${fmtDelta(d)} <span style="color:var(--ink3);font-weight:400;">vs ${mesBLabel}</span>` : `<span style="color:var(--ink3);">Mes actual</span>`;
+  });
+
+  renderChartIng(rA, rB);
+  renderChartBal(rA.totalIngresos||0, rA.totalGastos||0);
+  renderDashRec(rA.recientes||[]);
+}
+
+function renderChartIng(rA, rB) {
+  const ctx = document.getElementById('chart-ing');
+  if (chartIng) { chartIng.destroy(); chartIng = null; }
+  const dataA = dashPeriodMode === 'semana' ? (rA.porSemana||[]) : (rA.porDia||[]);
+  const dataB = rB ? (dashPeriodMode === 'semana' ? (rB.porSemana||[]) : (rB.porDia||[])) : null;
+  const labels = dataA.map(d => d.label);
+  const getStyle = prop => getComputedStyle(document.documentElement).getPropertyValue(prop).trim();
+  const mesALabel = fmtMesLabel(document.getElementById('dash-mes-a').value);
+  const mesBLabel = fmtMesLabel(document.getElementById('dash-mes-b').value);
+
+  const datasets = [{
+    label: mesALabel, data: dataA.map(d => d.total),
+    borderColor: '#C03020', backgroundColor: 'rgba(192,48,32,.08)',
+    borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#C03020', fill: true, tension: .35
+  }];
+  if (dataB) datasets.push({
+    label: mesBLabel, data: dataB.map(d => d.total),
+    borderColor: '#4A9EFF', backgroundColor: 'rgba(74,158,255,.06)',
+    borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#4A9EFF',
+    fill: true, tension: .35, borderDash: [4, 3]
+  });
+
+  chartIng = new Chart(ctx, {
+    type: 'line', data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: !!dataB, labels: { color: getStyle('--ink2'), font: { size: 11 } } },
+        tooltip: { callbacks: { label: c => c.dataset.label + ': $' + fmt(c.parsed.y) } }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(128,128,128,.08)' }, ticks: { color: getStyle('--ink3'), font: { size: 10 } } },
+        y: { grid: { color: 'rgba(128,128,128,.08)' }, ticks: { color: getStyle('--ink3'), font: { size: 10 }, callback: v => '$' + fmt(v) }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function dashPeriod(p, el) {
+  dashPeriodMode = p;
+  document.querySelectorAll('.chart-tab').forEach(t => t.classList.toggle('active', t === el));
+  if (dashCache.a) renderChartIng(dashCache.a, dashCache.b);
+}
+
+function renderChartBal(ing, gas) {
+  const ctx = document.getElementById('chart-bal');
+  if (chartBal) { chartBal.destroy(); chartBal = null; }
+  if (!ing && !gas) { ctx.parentElement.innerHTML = '<div class="empty" style="padding:24px;"><div class="etxt">Sin datos</div></div>'; return; }
+  chartBal = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: ['Ingresos', 'Gastos'], datasets: [{ data: [ing, gas], backgroundColor: ['rgba(27,107,58,.7)', 'rgba(192,48,32,.7)'], borderColor: ['#1B6B3A', '#C03020'], borderWidth: 1.5, hoverOffset: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => '$' + fmt(c.parsed) } } } }
+  });
+  const bal = ing - gas;
+  document.getElementById('bal-detail').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--grn);">● Ingresos</span><span class="mono" style="color:var(--grn);">${fmtM(ing)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--acc);">● Gastos</span><span class="mono" style="color:var(--acc);">${fmtM(gas)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;border-top:1px solid var(--bdr);padding-top:7px;margin-top:3px;">
+        <span>Balance</span><span class="mono" style="color:${bal>=0?'var(--grn)':'var(--acc)'};">${fmtM(bal)}</span>
+      </div>
+    </div>`;
+}
+
+function renderDashRec(items) {
+  const tbody = document.getElementById('dash-rec');
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="4"><div class="empty" style="padding:20px;"><div class="etxt">Sin servicios este mes</div></div></td></tr>'; return; }
+  tbody.innerHTML = items.slice(0, 8).map(t => `<tr>
+    <td class="mono">${fmtFecha(t.FECHA)}</td>
+    <td><span class="pat">${t.PATENTE||'—'}</span></td>
+    <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.DESC||'—'}</td>
+    <td class="mono tr">${fmtM(t.VALOR)}</td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  BUSCADOR — dual (patente + nombre/RUT)
+// ══════════════════════════════════════════════════════════════════
+function busSetTab(tab, el) {
+  document.querySelectorAll('.search-tab').forEach(t => t.classList.toggle('active', t === el));
+  document.getElementById('bus-tab-patente').style.display = tab === 'patente' ? '' : 'none';
+  document.getElementById('bus-tab-nombre').style.display  = tab === 'nombre'  ? '' : 'none';
+  busLimpiarUI();
+}
+
+document.getElementById('b-pat').addEventListener('keydown', e => { if (e.key === 'Enter') buscarPat(); });
+document.getElementById('b-nombre').addEventListener('keydown', e => { if (e.key === 'Enter') buscarNombre(); });
+
+async function buscarPat() {
+  const pat = document.getElementById('b-pat').value.trim().toUpperCase();
+  if (!pat) { toast('Ingresa una patente', 'err'); return; }
+  curPat = pat;
+  document.getElementById('b-result').style.display = 'none';
+  document.getElementById('b-empty').style.display  = 'none';
+  const lo = mkLoad('Buscando ' + pat + '…');
+  document.getElementById('sec-buscador').appendChild(lo);
+  try {
+    const r = await apiGET('buscar', { patente: pat });
+    lo.remove();
+    if (!r.maestro) {
+      document.getElementById('b-empty-txt').innerHTML = `Patente <strong>${pat}</strong> no encontrada. ¿Deseas <a href="#" onclick="navTo('registro');return false;" style="color:var(--acc);">registrarla</a>?`;
+      document.getElementById('b-empty').style.display = 'block'; return;
+    }
+    renderBuscadorResult(r);
+  } catch (e) {
+    lo.remove(); toast(e.message, 'err', 7000);
+    document.getElementById('b-empty-txt').textContent = e.message;
+    document.getElementById('b-empty').style.display = 'block';
+  }
+}
+
+function buscarNombreDebounce() {
+  clearTimeout(busNombreTimer);
+  busNombreTimer = setTimeout(buscarNombre, 500);
+}
+
+async function buscarNombre() {
+  const q = document.getElementById('b-nombre').value.trim();
+  if (q.length < 2) return;
+  const lo = mkLoad('Buscando…');
+  document.getElementById('nombre-results').style.display = 'block';
+  document.getElementById('nombre-results').innerHTML = '';
+  document.getElementById('nombre-results').appendChild(lo);
+  document.getElementById('b-result').style.display = 'none';
+  document.getElementById('b-empty').style.display  = 'none';
+  try {
+    const r = await apiGET('buscarNombre', { q });
+    lo.remove();
+    const matches = r.matches || [];
+    if (!matches.length) {
+      document.getElementById('nombre-results').innerHTML = `<div class="empty" style="padding:20px;"><div class="etxt">No se encontraron clientes con ese nombre o RUT</div></div>`;
+      return;
+    }
+    document.getElementById('nombre-results').innerHTML = matches.map(m => `
+      <div class="name-result-item" onclick="busCargarDesdeNombre('${m.PATENTE}')">
+        <span class="name-result-pat">${m.PATENTE}</span>
+        <div class="name-result-info">
+          <div class="name-result-name">${m.NOMBRE}</div>
+          <div class="name-result-veh">${m.MARCA||'—'} ${m.MODELO||''} ${m.AÑO||''} ${m.COLOR?'· '+m.COLOR:''}</div>
+        </div>
+        <span style="font-size:18px;color:var(--ink3);">›</span>
+      </div>`).join('');
+  } catch (e) { lo.remove(); toast(e.message, 'err', 7000); document.getElementById('nombre-results').innerHTML = ''; }
+}
+
+async function busCargarDesdeNombre(pat) {
+  document.getElementById('nombre-results').style.display = 'none';
+  curPat = pat;
+  const lo = mkLoad('Cargando historial de ' + pat + '…');
+  document.getElementById('sec-buscador').appendChild(lo);
+  try {
+    const r = await apiGET('buscar', { patente: pat });
+    lo.remove();
+    if (r.maestro) renderBuscadorResult(r);
+  } catch (e) { lo.remove(); toast(e.message, 'err', 7000); }
+}
+
+function renderBuscadorResult(r) {
+  const m = r.maestro;
+  document.getElementById('b-cli').innerHTML = `
+    <div><strong>Nombre:</strong> ${m.NOMBRE||'—'}</div>
+    <div><strong>RUT:</strong> ${m.RUT||'—'}</div>
+    <div><strong>Teléfono:</strong> ${m.TELEFONO||'—'}</div>
+    <div><strong>Dirección:</strong> ${m.DIRECCION||'—'}</div>`;
+  document.getElementById('b-veh').innerHTML = `
+    <div><strong>Patente:</strong> <span class="pat">${m.PATENTE}</span></div>
+    <div><strong>Vehículo:</strong> ${m.MARCA||'—'} ${m.MODELO||''} ${m.AÑO||''}</div>
+    <div><strong>Color:</strong> ${m.COLOR||'—'}</div>
+    <div><strong>Km:</strong> ${m.KM?fmt(m.KM)+' km':'—'}</div>
+    <div><strong>Motor:</strong> ${m['motor N°']||'—'} · <strong>Chasis:</strong> ${m['chasis N°']||'—'}</div>`;
+  const trabajos = r.trabajos || [];
+  document.getElementById('b-count').textContent = trabajos.length + ' trabajo(s)';
+  const tbody = document.getElementById('b-hist');
+  if (!trabajos.length) { tbody.innerHTML = '<tr><td colspan="4"><div class="empty" style="padding:20px;"><div class="etxt">Sin historial</div></div></td></tr>'; }
+  else {
+    let html = '', lastF = '', grupoT = 0;
+    trabajos.forEach((t, idx) => {
+      const f = String(t.FECHA||''), nextF = idx+1<trabajos.length ? String(trabajos[idx+1].FECHA||'') : null;
+      if (f !== lastF) {
+        html += `<tr style="background:var(--sur2);"><td colspan="4" style="padding:5px 14px;font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;">${fmtFecha(f)} — ${fmt(t.ACTUAL_KM)} km</td></tr>`;
+        lastF = f; grupoT = 0;
+      }
+      grupoT += Number(t.VALOR||0);
+      html += `<tr><td style="padding-left:20px;" class="mono">${fmtFecha(f)}</td><td class="mono">${fmt(t.ACTUAL_KM)}</td><td>${t.DESC||'—'}</td><td class="mono tr">${fmtM(t.VALOR)}</td></tr>`;
+      if (f !== nextF) html += `<tr style="border-bottom:2px solid var(--bdr2);"><td colspan="3" style="text-align:right;padding-right:8px;font-size:11px;color:var(--ink3);">Total ${fmtFecha(f)}</td><td class="mono tr fw7">${fmtM(grupoT)}</td></tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+  document.getElementById('b-result').style.display = 'block';
+}
+
+function busLimpiarUI() {
+  document.getElementById('b-pat').value = '';
+  document.getElementById('b-nombre').value = '';
+  document.getElementById('b-result').style.display = 'none';
+  document.getElementById('b-empty').style.display  = 'none';
+  document.getElementById('nombre-results').style.display = 'none';
+  document.getElementById('nombre-results').innerHTML = '';
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  REGISTRO
+// ══════════════════════════════════════════════════════════════════
+function regHasDatos() { return ['r-pat','r-nom','r-rut','r-tel','r-dir'].some(id => { const e = document.getElementById(id); return e && e.value.trim() !== ''; }); }
+
+async function regSearch(val, force = false) {
+  if (!val || (!force && val.length < 5)) return;
+  try {
+    const r = await apiGET('buscar', { patente: val.toUpperCase().trim() });
+    if (r.maestro) {
+      const m = r.maestro, map = {'r-pat':'PATENTE','r-nom':'NOMBRE','r-rut':'RUT','r-tel':'TELEFONO','r-dir':'DIRECCION','r-email':'EMAIL','r-mar':'MARCA','r-mod':'MODELO','r-ano':'AÑO','r-col':'COLOR','r-km':'KM','r-mot':'motor N°','r-cha':'chasis N°'};
+      Object.entries(map).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.value = m[key]||''; });
+      document.getElementById('reg-tit').textContent = 'Editando: ' + val.toUpperCase();
+      document.getElementById('r-st').textContent = '✓ Datos cargados';
+    } else { document.getElementById('r-pat').value = val.toUpperCase(); document.getElementById('r-st').textContent = 'Nueva patente — puedes crear el registro'; }
+  } catch (e) { toast(e.message, 'err', 5000); }
+}
+
+async function regGuardar() {
+  const pat = document.getElementById('r-pat').value.trim().toUpperCase();
+  const nom = document.getElementById('r-nom').value.trim().toUpperCase();
+  if (!pat || !nom) { toast('Patente y nombre son obligatorios', 'err'); return; }
+  document.getElementById('r-st').textContent = 'Guardando…';
+  try {
+    const r = await apiPOST('guardarMaestro', { fila: {
+      PATENTE:pat, NOMBRE:nom,
+      DIRECCION: document.getElementById('r-dir').value.toUpperCase(),
+      TELEFONO:  document.getElementById('r-tel').value,
+      RUT:       document.getElementById('r-rut').value,
+      EMAIL:     document.getElementById('r-email').value.trim(),
+      MARCA:     document.getElementById('r-mar').value.toUpperCase(),
+      MODELO:    document.getElementById('r-mod').value.toUpperCase(),
+      AÑO:       document.getElementById('r-ano').value,
+      COLOR:     document.getElementById('r-col').value.toUpperCase(),
+      KM:        document.getElementById('r-km').value,
+      'motor N°':document.getElementById('r-mot').value,
+      'chasis N°':document.getElementById('r-cha').value,
+    }});
+    toast(r.accion === 'creado' ? 'Cliente creado ✓' : 'Datos actualizados ✓');
+    document.getElementById('r-st').textContent = '✓ Guardado';
+  } catch (e) { toast(e.message, 'err', 7000); document.getElementById('r-st').textContent = ''; }
+}
+
+function regLimpiar(silent = false) {
+  ['r-pat','r-nom','r-rut','r-tel','r-dir','r-email','r-mar','r-mod','r-ano','r-col','r-km','r-mot','r-cha','reg-search'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  document.getElementById('reg-tit').textContent = 'Nuevo cliente / vehículo';
+  document.getElementById('r-st').textContent = '';
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SERVICIO
+// ══════════════════════════════════════════════════════════════════
+function srvHasDatos() { return document.getElementById('s-pat').value.trim() !== '' || srvItems.some(i => i.desc.trim() !== ''); }
+function srvInit() {
+  if (!document.getElementById('s-fec').value) document.getElementById('s-fec').value = hoyISO();
+  // Siempre partir vacío — el usuario elige primero si agrega título o ítem
+  srvItems = [];
+  renderItems(); renderResumen();
+}
+function mkItem()   { return { id:uid(), type:'item',   desc:'', cant:1, val:0 }; }
+function mkHeader() { return { id:uid(), type:'header', desc:'' }; }
+
+function renderItemRow(it, delFn, updFn) {
+  var desc = (it.desc || '').replace(/"/g, '&quot;');
+  var did  = it.id;
+  if (it.type === 'header') {
+    return '<div class="item-header-row">'
+      + '<div class="item-header-wrap">'
+      + '<div class="item-header-badge">📂 Sección / Título</div>'
+      + '<input class="item-header-input" type="text" value="' + desc + '" placeholder="Ej: Repuestos, Mano de obra, Diagnóstico..."'
+      + ' oninput="' + updFn + '(&#39;' + did + '&#39;,&#39;desc&#39;,this.value)">'
+      + '</div>'
+      + '<button class="item-header-rem" onclick="' + delFn + '(&#39;' + did + '&#39;)" title="Eliminar sección">×</button>'
+      + '</div>';
+  }
+  var cantVal = (it.cant && it.cant !== 1) ? it.cant : '';
+  var valVal  = (it.val  && it.val  !== 0) ? it.val  : '';
+  return '<div class="srv-row">'
+    + '<input type="text" value="' + desc + '" placeholder="Descripción del trabajo o repuesto..." style="text-transform:uppercase;"'
+    + ' oninput="' + updFn + '(&#39;' + did + '&#39;,&#39;desc&#39;,this.value)">'
+    + '<input type="number" min="1" value="' + cantVal + '" placeholder="1" style="text-align:right;"'
+    + ' oninput="' + updFn + '(&#39;' + did + '&#39;,&#39;cant&#39;,this.value)">'
+    + '<input type="number" min="0" step="100" value="' + valVal + '" placeholder="$" style="text-align:right;"'
+    + ' oninput="' + updFn + '(&#39;' + did + '&#39;,&#39;val&#39;,this.value)">'
+    + '<button class="rem" onclick="' + delFn + '(&#39;' + did + '&#39;)">×</button>'
+    + '</div>';
+}
+
+function calcTotal(items) {
+  return items.filter(function(i){return i.type!=='header';}).reduce(function(s,i){return s+i.cant*i.val;},0);
+}
+
+async function srvLoad(force = false) {
+  const pat = document.getElementById('s-pat').value.trim().toUpperCase();
+  if (!pat || (!force && pat.length < 6)) return;
+  try {
+    const r = await apiGET('buscar', { patente: pat });
+    const ban = document.getElementById('s-ban');
+    if (r.maestro) {
+      srvCli = r.maestro; const m = r.maestro;
+      ban.className = 'ban ban-blu'; ban.style.display = 'block';
+      ban.innerHTML = `<strong>${m.NOMBRE}</strong> &nbsp;·&nbsp; ${m.MARCA} ${m.MODELO} ${m.AÑO} &nbsp;·&nbsp; ${m.COLOR}`;
+    } else {
+      srvCli = null; ban.className = 'ban ban-amb'; ban.style.display = 'block';
+      ban.innerHTML = `Patente <strong>${pat}</strong> no encontrada. <a href="#" onclick="navTo('registro');return false;" style="color:var(--acc);">Registrar cliente</a>`;
+    }
+    renderResumen();
+  } catch (e) { toast(e.message, 'err', 5000); }
+}
+
+function srvAdd()       { srvItems.push(mkItem());   renderItems(); }
+function srvAddHeader() { srvItems.push(mkHeader()); renderItems(); }
+function srvDel(id) { if (srvItems.length > 1) { srvItems = srvItems.filter(i => i.id !== id); renderItems(); } }
+function srvUpd(id, f, v) { const i = srvItems.find(x => x.id === id); if (i) { i[f] = f === 'desc' ? v : (parseFloat(v)||0); } renderTotals(); renderResumen(); }
+
+function renderItems() {
+  document.getElementById('s-items').innerHTML = srvItems.map(function(it){
+    return renderItemRow(it, 'srvDel', 'srvUpd');
+  }).join('');
+  renderTotals();
+}
+
+function renderTotals() {
+  const sub = calcTotal(srvItems), iva = sub * (parseFloat(CFG.iva)||19) / 100;
+  document.getElementById('s-totals').innerHTML = `
+    <div class="trow"><span>Subtotal</span><span class="mono">${fmtM(sub)}</span></div>
+    <div class="trow"><span>IVA (${CFG.iva||19}%)</span><span class="mono">${fmtM(iva)}</span></div>
+    <div class="trow grand"><span>TOTAL</span><span class="mono">${fmtM(sub+iva)}</span></div>`;
+}
+
+function renderResumen() {
+  const sub = calcTotal(srvItems), total = sub + sub * (parseFloat(CFG.iva)||19) / 100, m = srvCli;
+  document.getElementById('s-res').innerHTML = m ? `
+    <div style="margin-bottom:12px;">
+      <div class="txt-sm">Cliente</div>
+      <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;">${m.NOMBRE}</div>
+      <div class="txt-sm">${m.MARCA} ${m.MODELO} ${m.AÑO}</div>
+      <span class="pat">${m.PATENTE}</span>
+    </div>
+    <div class="divider"></div>
+    <div style="text-align:center;padding:8px 0;">
+      <div class="txt-sm">Total con IVA</div>
+      <div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--acc);">${fmtM(total)}</div>
+      <div class="txt-sm">${srvItems.filter(i=>i.desc).length} ítem(s)</div>
+    </div>` :
+    `<div class="empty"><div class="etxt">Ingresa una patente</div></div>`;
+}
+
+async function srvGuardar() {
+  const pat = document.getElementById('s-pat').value.trim().toUpperCase();
+  const fec = document.getElementById('s-fec').value;
+  const km  = document.getElementById('s-km').value;
+  if (!pat || !fec) { toast('Patente y fecha son obligatorios', 'err'); return; }
+  const hasItems = srvItems.some(i => i.desc.trim() !== '');
+  if (!hasItems) { toast('Agrega al menos un trabajo', 'err'); return; }
+  toast('Guardando…', 'info');
+  try {
+    const filas = srvItems
+      .filter(i => i.desc.trim() !== '')
+      .map(i => i.type === 'header'
+        ? { PATENTE:pat, FECHA:fec, ACTUAL_KM:km||0, DESC:'['+i.desc.trim().toUpperCase()+']', VALOR:0 }
+        : { PATENTE:pat, FECHA:fec, ACTUAL_KM:km||0, DESC:i.desc.trim().toUpperCase(), VALOR:(i.cant||1)*(i.val||0) }
+      );
+    const r = await apiPOST('guardarServicio', { filas });
+    toast(`${r.guardados} ítem(s) guardados ✓`);
+    srvLimpiar(true);
+  } catch (e) { toast(e.message, 'err', 7000); }
+}
+
+function srvImprimir() {
+  const hasItems = srvItems.some(i => i.desc.trim() !== '');
+  if (!hasItems) { toast('No hay ítems para imprimir', 'err'); return; }
+  const mapped = srvItems.filter(i => i.desc.trim() !== '').map(i => ({
+    DESC: i.desc.toUpperCase(),
+    VALOR: i.type === 'header' ? 0 : (i.cant||1) * (i.val||0),
+    FECHA: document.getElementById('s-fec').value,
+    ACTUAL_KM: document.getElementById('s-km').value,
+    TYPE: i.type
+  }));
+  abrirPrintModal(srvCli, mapped);
+}
+
+function srvLimpiar(silent = false) {
+  document.getElementById('s-pat').value = '';
+  document.getElementById('s-km').value  = '';
+  document.getElementById('s-ban').style.display = 'none';
+  srvCli = null; srvItems = [];
+  renderItems(); renderResumen();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  GASTOS
+// ══════════════════════════════════════════════════════════════════
+function gasInit() { const el = document.getElementById('gas-mes'); if (!el.value) el.value = mesActualISO(); gasCargar(); }
+async function gasCargar() {
+  const mes = document.getElementById('gas-mes').value; if (!mes) return;
+  const lo = mkLoad('Cargando gastos…'); document.getElementById('sec-gastos').appendChild(lo);
+  try { const r = await apiGET('getGastos', { mes }); lo.remove(); gasData = r.gastos||[]; renderGasTabla(gasData); renderGasResumen(gasData); }
+  catch (e) { lo.remove(); toast(e.message, 'err', 5000); }
+}
+function renderGasTabla(gastos) {
+  const tbody = document.getElementById('gas-tabla'), empty = document.getElementById('gas-empty');
+  if (!gastos.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  tbody.innerHTML = gastos.map((g, i) => `<tr>
+    <td class="mono">${fmtFecha(g.FECHA)}</td>
+    <td><span class="badge" style="background:${CAT_COLORS[g.CATEGORIA]||'#ccc'}22;color:${CAT_COLORS[g.CATEGORIA]||'var(--ink2)'};">${CAT_LABELS[g.CATEGORIA]||g.CATEGORIA||'—'}</span></td>
+    <td>${g.DESC||'—'}</td>
+    <td><span class="badge ${g.TIPO==='fijo'?'bg-blu':'bg-grn'}">${g.TIPO==='fijo'?'Fijo':'Variable'}</span></td>
+    <td class="mono tr" style="color:var(--acc);">${fmtM(g.MONTO)}</td>
+    <td><button class="btn b-gho b-xs no-print" onclick="gasEliminar(${i})">×</button></td>
+  </tr>`).join('');
+}
+function renderGasResumen(gastos) {
+  const total = gastos.reduce((s,g)=>s+Number(g.MONTO||0),0);
+  const fijos = gastos.filter(g=>g.TIPO==='fijo').reduce((s,g)=>s+Number(g.MONTO||0),0);
+  const vars  = gastos.filter(g=>g.TIPO==='variable').reduce((s,g)=>s+Number(g.MONTO||0),0);
+  const pCat = {}; gastos.forEach(g=>{const c=g.CATEGORIA||'otros';pCat[c]=(pCat[c]||0)+Number(g.MONTO||0);});
+  document.getElementById('gas-resumen').innerHTML = `
+    <div style="text-align:center;margin-bottom:14px;">
+      <div class="txt-sm">Total ${fmtMesLabel(document.getElementById('gas-mes').value)}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--acc);">${fmtM(total)}</div>
+    </div>
+    <div class="divider"></div>
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span class="txt-sm">Fijos</span><span class="mono" style="color:var(--blu);">${fmtM(fijos)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span class="txt-sm">Variables</span><span class="mono" style="color:var(--grn);">${fmtM(vars)}</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="txt-sm" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px;">Por categoría</div>
+    ${Object.entries(pCat).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([cat,monto])=>`
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+          <span>${CAT_LABELS[cat]||cat}</span><span class="mono">${fmtM(monto)}</span>
+        </div>
+        <div style="height:3px;background:var(--bdr);border-radius:2px;"><div style="height:3px;background:${CAT_COLORS[cat]||'var(--acc)'};border-radius:2px;width:${total?Math.round(monto/total*100):0}%;"></div></div>
+      </div>`).join('')}`;
+}
+function gasAbrir() { document.getElementById('g-fec').value = hoyISO(); document.getElementById('g-monto').value = ''; document.getElementById('g-desc').value = ''; openOv('modal-gasto'); }
+async function gasGuardar() {
+  const fec = document.getElementById('g-fec').value, monto = parseFloat(document.getElementById('g-monto').value)||0;
+  if (!fec || !monto) { toast('Fecha y monto son obligatorios', 'err'); return; }
+  try { await apiPOST('guardarGasto', { fila: { FECHA:fec, TIPO:document.getElementById('g-tipo').value, CATEGORIA:document.getElementById('g-cat').value, DESC:document.getElementById('g-desc').value.trim().toUpperCase(), MONTO:monto, PAGO:document.getElementById('g-pago').value } }); toast('Gasto registrado ✓'); closeOv('modal-gasto'); gasCargar(); }
+  catch (e) { toast(e.message, 'err', 6000); }
+}
+async function gasEliminar(idx) {
+  if (!await confirm2('¿Eliminar este gasto?', 'Esta acción no se puede deshacer.')) return;
+  const g = gasData[idx]; if (!g) return;
+  try { await apiPOST('eliminarGasto', { fecha:g.FECHA, desc:g.DESC, monto:g.MONTO }); toast('Gasto eliminado ✓'); gasCargar(); }
+  catch (e) { toast(e.message, 'err', 6000); }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  IMPRIMIR — siempre estilos claros, sin RUT del taller
+// ══════════════════════════════════════════════════════════════════
+function impInit() {}
+function impLimpiar() { document.getElementById('i-pat').value = ''; document.getElementById('i-fec').value = ''; document.getElementById('i-prev').style.display = 'none'; impData = null; }
+
+async function impBuscar() {
+  const pat = document.getElementById('i-pat').value.trim().toUpperCase();
+  if (!pat) { toast('Ingresa una patente', 'err'); return; }
+  const lo = mkLoad('Cargando historial…'); document.getElementById('sec-imprimir').appendChild(lo);
+  try {
+    const r = await apiGET('buscar', { patente: pat }); lo.remove();
+    if (!r.maestro) { toast('Patente no encontrada', 'err'); return; }
+    impData = r;
+    const fechas = [...new Set((r.trabajos||[]).map(t => String(t.FECHA||'')).filter(Boolean))].sort((a,b)=>b>a?1:-1);
+    const sel = document.getElementById('i-sel');
+    sel.innerHTML = '<option value="">— Último servicio —</option>' + fechas.map(f=>`<option value="${f}">${fmtFecha(f)}</option>`).join('');
+    const fIn = document.getElementById('i-fec').value;
+    if (fIn && fechas.includes(fIn)) sel.value = fIn;
+    document.getElementById('i-prev').style.display = 'block'; impRender();
+  } catch (e) { lo.remove(); toast(e.message, 'err', 7000); }
+}
+
+function impRender() {
+  if (!impData) return;
+  const sel = document.getElementById('i-sel').value;
+  let t = impData.trabajos||[];
+  if (sel) t = t.filter(x=>String(x.FECHA||'')===sel);
+  else { const fs=[...new Set(t.map(x=>String(x.FECHA||'')).filter(Boolean))].sort((a,b)=>b>a?1:-1); if(fs.length) t=t.filter(x=>String(x.FECHA||'')===fs[0]); }
+  document.getElementById('i-body').innerHTML = buildPreview(impData.maestro, t);
+}
+
+function impPrint() {
+  if (!impData) return;
+  const sel = document.getElementById('i-sel').value;
+  let t = impData.trabajos||[];
+  if (sel) t = t.filter(x=>String(x.FECHA||'')===sel);
+  else { const fs=[...new Set(t.map(x=>String(x.FECHA||'')).filter(Boolean))].sort((a,b)=>b>a?1:-1); if(fs.length) t=t.filter(x=>String(x.FECHA||'')===fs[0]); }
+  abrirPrintModal(impData.maestro, t);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  BUILD PREVIEW — estilos inline claros, sin herencia de tema,
+//  sin RUT del taller
+// ══════════════════════════════════════════════════════════════════
+function buildPreview(maestro, trabajos) {
+  const m   = maestro || {};
+  // Detectar si es encabezado: DESC empieza con [ y termina con ]
+  const sub = trabajos.filter(function(t){ return !/^\[.*\]$/.test(t.DESC||''); }).reduce((s,t) => s + Number(t.VALOR||0), 0);
+  const iva = sub * (parseFloat(CFG.iva)||19) / 100;
+  const total = sub + iva;
+  const fechaServicio = trabajos[0]?.FECHA || '';
+  const km = trabajos[0]?.ACTUAL_KM || 0;
+
+  // Línea de taller — sin RUT, solo nombre, dirección y teléfono
+  const tallerLinea = [CFG.nombre||'Taller Mecánico', CFG.dir, CFG.tel].filter(Boolean).join(' · ');
+
+  return `
+  <div style="font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff;font-size:13px;line-height:1.5;">
+    <!-- Cabecera -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1C1917;">
+      <div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:.3px;color:#111;">${CFG.nombre||'Taller Mecánico'}</div>
+        <div style="font-size:11px;color:#666;margin-top:3px;">${[CFG.dir,CFG.tel].filter(Boolean).join(' · ')}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#999;">Fecha de emisión</div>
+        <div style="font-size:16px;font-weight:700;color:#111;">${hoy()}</div>
+        <div style="font-size:11px;color:#999;margin-top:2px;">Servicio: ${fmtFecha(fechaServicio)}</div>
+      </div>
+    </div>
+
+    <!-- Datos cliente/vehículo -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;padding:14px 16px;background:#F7F5F1;border-radius:6px;border:1px solid #E0DDD8;">
+      <div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:4px;">Cliente</div>
+        <div style="font-weight:700;font-size:15px;color:#111;">${m.NOMBRE||'—'}</div>
+        <div style="font-size:12px;color:#555;margin-top:2px;">${m.TELEFONO||''}</div>
+        <div style="font-size:12px;color:#555;">${m.DIRECCION||''}</div>
+      </div>
+      <div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:4px;">Vehículo</div>
+        <div style="font-weight:700;font-size:15px;color:#111;">${m.MARCA||''} ${m.MODELO||''} ${m.AÑO||''}</div>
+        <div style="font-size:12px;margin-top:2px;">
+          <span style="font-family:monospace;font-size:11px;border:1px solid #ccc;padding:2px 7px;border-radius:4px;background:#fff;">${m.PATENTE||'—'}</span>
+          ${m.COLOR?' · '+m.COLOR:''} ${km?' · '+fmt(km)+' km':''}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de trabajos -->
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
+      <thead>
+        <tr style="background:#1C1917;">
+          <th style="color:#fff;padding:9px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Trabajo realizado</th>
+          <th style="color:#fff;padding:9px 14px;text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;width:130px;">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${trabajos.map((t,i) => `
+          <tr style="background:${i%2?'#F9F8F6':'#fff'};">
+            <td style="padding:9px 14px;font-size:13px;border-bottom:1px solid #eee;color:#111;">${t.DESC||'—'}</td>
+            <td style="padding:9px 14px;font-size:13px;text-align:right;font-family:monospace;border-bottom:1px solid #eee;color:#111;">${fmtM(t.VALOR)}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+
+    <!-- Totales -->
+    <div style="text-align:right;">
+      <div style="font-size:13px;color:#666;margin-bottom:3px;">Subtotal: <span style="font-family:monospace;">${fmtM(sub)}</span></div>
+      <div style="font-size:13px;color:#666;margin-bottom:10px;">IVA (${CFG.iva||19}%): <span style="font-family:monospace;">${fmtM(iva)}</span></div>
+      <div style="font-size:20px;font-weight:800;border-top:2px solid #1C1917;padding-top:10px;color:#111;">
+        TOTAL: <span style="font-family:monospace;">${fmtM(total)}</span>
+      </div>
+    </div>
+
+    ${CFG.pie ? `<div style="margin-top:18px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#888;">${CFG.pie}</div>` : ''}
+  </div>`;
+}
+
+function abrirPrintModal(maestro, trabajos) {
+  const h = buildPreview(maestro, trabajos);
+  document.getElementById('pm-body').innerHTML = h;
+  printHTML = h;
+  openOv('print-modal');
+}
+
+function doPrint() {
+  const pdoc = document.getElementById('pdoc');
+  pdoc.innerHTML =
+    '<style>body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:28px;color:#000;background:#fff;}</style>'
+    + printHTML;
+  closeOv('print-modal');
+  // Breve delay para que el modal cierre antes de imprimir
+  setTimeout(function() {
+    window.print();
+    // Limpiar el pdoc después de imprimir (evento afterprint)
+    window.addEventListener('afterprint', function cleanup() {
+      pdoc.innerHTML = '';
+      window.removeEventListener('afterprint', cleanup);
+    });
+  }, 300);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  CONFIGURACIÓN
+// ══════════════════════════════════════════════════════════════════
+function cfgInit() {
+  if (API_URL) {
+    document.getElementById('c-url').value  = API_URL;
+    document.getElementById('c-url2').value = API_URL;
+    document.getElementById('cfg-step1').style.display = 'none';
+    document.getElementById('cfg-step2').style.display = 'block';
+    cfgRellenar();
+  } else {
+    document.getElementById('cfg-step1').style.display = 'block';
+    document.getElementById('cfg-step2').style.display = 'none';
+  }
+}
+function cfgRellenar() {
+  document.getElementById('c-nom').value = CFG.nombre||'';
+  document.getElementById('c-dir').value = CFG.dir   ||'';
+  document.getElementById('c-tel').value = CFG.tel   ||'';
+  document.getElementById('c-iva').value = CFG.iva   ||'19';
+  document.getElementById('c-pie').value = CFG.pie   ||'';
+}
+async function cfgConectar() {
+  const url = document.getElementById('c-url').value.trim();
+  if (!url) { toast('Ingresa la URL', 'err'); return; }
+  const el = document.getElementById('c-test'); el.textContent = 'Conectando…';
+  try {
+    const r = await apiFetch(url + '?action=ping');
+    if (r.ok) {
+      API_URL = url; localStorage.setItem(LS_URL, url);
+      const cfg = await apiFetch(url + '?action=getConfig');
+      CFG = cfg.config||{}; aplicarCFG(); CONNECTED = true; setDot('on');
+      document.getElementById('cfg-step1').style.display = 'none';
+      document.getElementById('cfg-step2').style.display = 'block';
+      document.getElementById('c-url2').value = url;
+      cfgRellenar(); el.textContent = ''; toast('Conectado ✓');
+    }
+  } catch (e) { el.textContent = ''; toast(e.message, 'err', 7000); }
+}
+function cfgCambiarUrl() { const u = document.getElementById('c-url2').value.trim(); if (!u) return; API_URL = u; localStorage.setItem(LS_URL, u); toast('URL actualizada. Recarga para verificar.', 'info'); }
+async function cfgGuardar() {
+  const config = { nombre:document.getElementById('c-nom').value, dir:document.getElementById('c-dir').value, tel:document.getElementById('c-tel').value, iva:document.getElementById('c-iva').value||'19', pie:document.getElementById('c-pie').value };
+  try { await apiPOST('saveConfig', { config }); CFG = {...CFG,...config}; aplicarCFG(); toast('Configuración guardada ✓'); }
+  catch (e) { toast(e.message, 'err', 7000); }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  IMPORTAR EXCEL
+// ══════════════════════════════════════════════════════════════════
+async function impCargar(input) {
+  const file = input.files[0]; if (!file) return;
+  const area = document.getElementById('imp-area'); area.style.display = 'block';
+  area.innerHTML = `<div class="spin-wrap"><span class="spin"></span> Leyendo archivo…</div>`; input.value = '';
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type:'array', cellDates:true });
+      const mR = wb.SheetNames.includes('Maestro') ? XLSX.utils.sheet_to_json(wb.Sheets['Maestro'],{defval:''}) : [];
+      const dR = wb.SheetNames.includes('Datos')   ? XLSX.utils.sheet_to_json(wb.Sheets['Datos'],{defval:'',raw:false}) : [];
+      if (!mR.length && !dR.length) { area.innerHTML = `<div class="ban ban-red">No se encontraron hojas <strong>Maestro</strong> ni <strong>Datos</strong>.</div>`; return; }
+      impPrevData = { maestro: mR, datos: dR };
+      const tbl = rows => { const cols=Object.keys(rows[0]||{}).slice(0,6); return `<div style="overflow-x:auto;"><table class="ptbl"><thead><tr>${cols.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,4).map(r=>`<tr>${cols.map(k=>`<td>${String(r[k]||'').slice(0,30)||'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
+      area.innerHTML = `
+        <div class="ban ban-grn" style="margin-bottom:10px;">✓ Archivo leído: <strong>${mR.length}</strong> vehículos · <strong>${dR.length}</strong> trabajos</div>
+        ${mR.length?`<div class="txt-sm fw6" style="margin-bottom:5px;">Maestro (vista previa)</div>${tbl(mR)}`:''}
+        ${dR.length?`<div class="txt-sm fw6" style="margin:10px 0 5px;">Datos (vista previa)</div>${tbl(dR)}`:''}
+        <div class="row mt12" style="gap:16px;">
+          <label style="text-transform:none;font-weight:400;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="chk-m" ${mR.length?'checked':'disabled'}> Importar Maestro (${mR.length})</label>
+          <label style="text-transform:none;font-weight:400;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="chk-d" ${dR.length?'checked':'disabled'}> Importar Datos (${dR.length})</label>
+        </div>
+        <div class="ban ban-amb" style="margin-top:10px;margin-bottom:12px;font-size:12px;">⚠️ Duplicados exactos se omiten. Registros existentes se actualizarán.</div>
+        <button class="btn b-pri" onclick="impEjecutar()">▶ Iniciar importación</button>
+        <button class="btn b-sec" style="margin-left:8px;" onclick="document.getElementById('imp-area').style.display='none'">Cancelar</button>
+        <div id="imp-prog" style="display:none;margin-top:14px;"></div>`;
+    } catch (e) { area.innerHTML = `<div class="ban ban-red"><strong>Error:</strong> ${e.message}</div>`; }
+  };
+  reader.onerror = () => { area.innerHTML = `<div class="ban ban-red">No se pudo leer el archivo.</div>`; };
+  reader.readAsArrayBuffer(file);
+}
+
+async function impEjecutar() {
+  if (!impPrevData) return;
+  const prog = document.getElementById('imp-prog'); prog.style.display = 'block';
+  const CHUNK = 150; let totM = 0, totD = 0, errs = [];
+  async function enviar(action, filas, lbl, onP) {
+    for (let i = 0; i < filas.length; i += CHUNK) {
+      prog.innerHTML = `<div class="spin-wrap"><span class="spin"></span>${lbl}: ${Math.min(i+CHUNK,filas.length)} / ${filas.length}</div>`;
+      try { const r = await apiPOST(action, { filas: filas.slice(i,i+CHUNK) }); onP(r.importados||0); }
+      catch (e) { errs.push(`${lbl} fila ${i+1}: ${e.message}`); }
+    }
+  }
+  if (document.getElementById('chk-m')?.checked) await enviar('importarMaestro', impPrevData.maestro, 'Maestro', n=>totM+=n);
+  if (document.getElementById('chk-d')?.checked) await enviar('importarDatos',   impPrevData.datos,   'Datos',   n=>totD+=n);
+  prog.innerHTML = `<div class="ban ban-grn">✅ <strong>${totM}</strong> vehículos · <strong>${totD}</strong> trabajos importados</div>${errs.length?`<div class="ban ban-red" style="margin-top:8px;">⚠️ ${errs.length} error(es):<ul style="margin:4px 0 0 14px;font-size:12px;">${errs.map(e=>`<li>${e}</li>`).join('')}</ul></div>`:''}`;
+  toast('Importación completada ✓');
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  ZOOM — barra de tamaño de texto independiente del tema
+// ══════════════════════════════════════════════════════════════════
+const LS_ZOOM = 'tp_zoom';
+function initZoom() {
+  const saved = parseInt(localStorage.getItem(LS_ZOOM) || '100');
+  const sl = document.getElementById('zoom-slider');
+  if (sl) sl.value = saved;
+  applyZoom(saved, false);
+}
+function applyZoom(pct, save) {
+  if (save === undefined) save = true;
+  // zoom CSS escala TODA la página: texto, botones, espaciados, layout
+  document.documentElement.style.zoom = (pct / 100);
+  const lbl = document.getElementById('zoom-val');
+  if (lbl) lbl.textContent = pct + '%';
+  if (save) localStorage.setItem(LS_ZOOM, pct);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  DASHBOARD — toggle comparativa
+// ══════════════════════════════════════════════════════════════════
+function dashToggleComp() {
+  const on = document.getElementById('dash-toggle-comp').checked;
+  const panel = document.getElementById('dash-comp-panel');
+  panel.style.display = on ? 'flex' : 'none';
+  if (on && !document.getElementById('dash-mes-b').value) {
+    document.getElementById('dash-mes-b').value = mesPrevISO(document.getElementById('dash-mes-a').value);
+  }
+  dashLoad(true);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  NORMALIZACIÓN — tildes y RUT
+// ══════════════════════════════════════════════════════════════════
+function normStr(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+function normRUT(s) {
+  return String(s || '').replace(/[.\-\s]/g, '').toLowerCase();
+}
+function matchQuery(q, nombre, rut) {
+  const qNorm = normStr(q);
+  const qRut  = normRUT(q);
+  if (normStr(nombre).includes(qNorm)) return true;
+  if (qRut.length >= 5 && normRUT(rut).includes(qRut)) return true;
+  return false;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PRESUPUESTOS
+// ══════════════════════════════════════════════════════════════════
+let presItems = [], presCli = null, presNombreTimer = null;
+
+// presNumero eliminado por solicitud del cliente
+
+function presInit() {
+  // Siempre partir vacío — el usuario elige primero si agrega título o ítem
+  presItems = [];
+  renderPresItems(); renderPresResumen();
+}
+
+
+function presSetTab(tab, el) {
+  document.querySelectorAll('#sec-presupuesto .search-tab').forEach(function(t){ t.classList.toggle('active', t === el); });
+  document.getElementById('pres-tab-patente').style.display = tab === 'patente' ? '' : 'none';
+  document.getElementById('pres-tab-nombre').style.display  = tab === 'nombre'  ? '' : 'none';
+}
+
+async function presCargarPat() {
+  const pat = document.getElementById('p-pat').value.trim().toUpperCase();
+  if (!pat) { toast('Ingresa una patente', 'err'); return; }
+  try {
+    const r = await apiGET('buscar', { patente: pat });
+    if (r.maestro) { presSetCli(r.maestro); }
+    else { presMostrarDialogoNoEncontrado('Patente <strong>' + pat + '</strong> no está registrada. ¿Qué deseas hacer?'); }
+  } catch(e) { toast(e.message, 'err', 5000); }
+}
+
+function presOcultarFormManual() {
+  var d = document.getElementById('pres-dialogo-no-encontrado');
+  if (d) d.remove();
+  var b = document.getElementById('p-ban');
+  if (b) { b.style.display='none'; b.className=''; b.innerHTML=''; }
+}
+
+function presActivarFormManual() {
+  presOcultarFormManual();
+  var cont = document.getElementById('p-ban');
+  cont.style.display = 'block';
+  cont.innerHTML = '<div class="pres-manual-form">'
+    + '<div style="font-size:12px;font-weight:600;color:var(--amb);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;">✏️ Ingresar datos del cliente y vehículo</div>'
+    + '<div class="g2">'
+    + '<div class="fg"><label>Nombre *</label><input id="pres-manual-nombre" placeholder="Nombre completo" style="text-transform:uppercase;"></div>'
+    + '<div class="fg"><label>Teléfono</label><input id="pres-manual-tel" placeholder="+56 9 1234 5678"></div>'
+    + '<div class="fg full"><label>Email</label><input id="pres-manual-email" type="email" placeholder="cliente@correo.com"></div>'
+    + '</div>'
+    + '<div style="height:1px;background:var(--bdr);margin:12px 0;"></div>'
+    + '<div style="font-size:11px;font-weight:600;color:var(--amb);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">Datos del vehículo (opcional)</div>'
+    + '<div class="g2">'
+    + '<div class="fg"><label>Patente</label><input id="pres-manual-pat" placeholder="Ej: EK7422" style="text-transform:uppercase;" class="pres-mono"></div>'
+    + '<div class="fg"><label>Marca</label><input id="pres-manual-marca" placeholder="Ej: VOLKSWAGEN" style="text-transform:uppercase;"></div>'
+    + '<div class="fg"><label>Modelo</label><input id="pres-manual-modelo" placeholder="Ej: ESCARABAJO" style="text-transform:uppercase;"></div>'
+    + '<div class="fg"><label>Año</label><input id="pres-manual-anno" type="number" placeholder="1970" min="1900" max="2035"></div>'
+    + '</div>'
+    + '<div class="row mt8"><button class="btn b-pri b-sm" onclick="presConfirmarManual()">✓ Usar estos datos</button>'
+    + '<button class="btn b-gho b-sm" onclick="presOcultarFormManual()">Cancelar</button></div>'
+    + '</div>';
+}
+
+function presConfirmarManual() {
+  var g = function(id){ var e=document.getElementById(id); return e?e.value.trim():''; };
+  var nombre = g('pres-manual-nombre').toUpperCase();
+  if (!nombre) { toast('El nombre es obligatorio', 'err'); return; }
+  presSetCli({
+    NOMBRE:  nombre,
+    TELEFONO:g('pres-manual-tel'),
+    EMAIL:   g('pres-manual-email'),
+    PATENTE: g('pres-manual-pat').toUpperCase(),
+    MARCA:   g('pres-manual-marca').toUpperCase(),
+    MODELO:  g('pres-manual-modelo').toUpperCase(),
+    AÑO:     g('pres-manual-anno'),
+    COLOR:   ''
+  });
+}
+
+function presIrRegistrar() {
+  presOcultarFormManual();
+  navTo('registro');
+}
+
+function presMostrarDialogoNoEncontrado(msg) {
+  // Eliminar diálogo previo si existe
+  var prev = document.getElementById('pres-dialogo-no-encontrado');
+  if (prev) prev.remove();
+  // Insertar diálogo después del panel de búsqueda
+  var banDiv = document.getElementById('p-ban');
+  var dialogo = document.createElement('div');
+  dialogo.id = 'pres-dialogo-no-encontrado';
+  dialogo.className = 'no-found-dialog';
+  dialogo.innerHTML = '<p>' + msg + '</p>'
+    + '<div class="row">'
+    + '<button class="btn b-sec b-sm" onclick="presIrRegistrar()">👤 Registrar cliente nuevo</button>'
+    + '<button class="btn b-pri b-sm" onclick="presActivarFormManual()">✏️ Ingresar datos manualmente</button>'
+    + '</div>';
+  // insertAdjacentElement funciona aunque el elemento esté oculto (evita error de parentNode null)
+  banDiv.insertAdjacentElement('beforebegin', dialogo);
+}
+
+function presNombreDebounce() {
+  clearTimeout(presNombreTimer);
+  presNombreTimer = setTimeout(presCargarNombre, 500);
+}
+
+async function presCargarNombre() {
+  const q = document.getElementById('p-nombre').value.trim();
+  if (q.length < 2) return;
+  try {
+    const r = await apiGET('buscarNombre', { q });
+    const matches = r.matches || [];
+    const cont = document.getElementById('pres-nombre-results');
+    cont.style.display = 'block';
+    if (!matches.length) {
+      cont.innerHTML = '';
+      presMostrarDialogoNoEncontrado('No se encontró ningún cliente con ese nombre o RUT. ¿Qué deseas hacer?');
+      return;
+    }
+    cont.innerHTML = matches.map(function(m) {
+      return '<div class="name-result-item" onclick="presSetCliDesdeNombre(\'' + m.PATENTE + '\')">'
+        + '<span class="name-result-pat">' + m.PATENTE + '</span>'
+        + '<div class="name-result-info">'
+        + '<div class="name-result-name">' + m.NOMBRE + '</div>'
+        + '<div class="name-result-veh">' + (m.MARCA||'—') + ' ' + (m.MODELO||'') + ' ' + (m.AÑO||'') + '</div>'
+        + '</div><span style="font-size:18px;color:var(--ink3);">›</span></div>';
+    }).join('');
+  } catch(e) { toast(e.message, 'err', 5000); }
+}
+
+async function presSetCliDesdeNombre(pat) {
+  document.getElementById('pres-nombre-results').style.display = 'none';
+  try {
+    const r = await apiGET('buscar', { patente: pat });
+    if (r.maestro) presSetCli(r.maestro);
+  } catch(e) { toast(e.message, 'err', 5000); }
+}
+
+function presSetCli(m) {
+  presCli = m;
+  const ban = document.getElementById('p-ban');
+  ban.className = 'ban ban-blu'; ban.style.display = 'block';
+  ban.innerHTML = '<strong>' + m.NOMBRE + '</strong> &nbsp;·&nbsp; ' + (m.MARCA||'—') + ' ' + (m.MODELO||'') + ' ' + (m.AÑO||'') + ' &nbsp;·&nbsp; <span class="pat">' + m.PATENTE + '</span>';
+  if (m.EMAIL) document.getElementById('p-email').value = m.EMAIL;
+  renderPresResumen();
+}
+
+function presAdd()       { presItems.push(mkItem());   renderPresItems(); }
+function presAddHeader() { presItems.push(mkHeader()); renderPresItems(); }
+function presDel(id) { if(presItems.length>1){ presItems=presItems.filter(function(i){return i.id!==id;}); renderPresItems(); } }
+function presUpd(id, f, v) { var i=presItems.find(function(x){return x.id===id;}); if(i){i[f]=f==='desc'?v:(parseFloat(v)||0);} renderPresTotals(); renderPresResumen(); }
+
+function renderPresItems() {
+  document.getElementById('p-items').innerHTML = presItems.map(function(it){
+    return renderItemRow(it, 'presDel', 'presUpd');
+  }).join('');
+  renderPresTotals();
+}
+
+function renderPresTotals() {
+  var sub=calcTotal(presItems), iva=sub*(parseFloat(CFG.iva)||19)/100;
+  document.getElementById('p-totals').innerHTML =
+    '<div class="trow"><span>Subtotal</span><span class="mono">' + fmtM(sub) + '</span></div>'
+    + '<div class="trow"><span>IVA (' + (CFG.iva||19) + '%)</span><span class="mono">' + fmtM(iva) + '</span></div>'
+    + '<div class="trow grand"><span>TOTAL</span><span class="mono">' + fmtM(sub+iva) + '</span></div>';
+}
+
+function renderPresResumen() {
+  var sub=calcTotal(presItems), total=sub+sub*(parseFloat(CFG.iva)||19)/100, m=presCli;
+  document.getElementById('p-res').innerHTML = m
+    ? '<div style="margin-bottom:12px;"><div class="txt-sm">Cliente</div>'
+      + '<div style="font-family:\'Syne\',sans-serif;font-size:15px;font-weight:700;">' + m.NOMBRE + '</div>'
+      + '<div class="txt-sm">' + (m.MARCA||'') + ' ' + (m.MODELO||'') + ' ' + (m.AÑO||'') + '</div>'
+      + '<span class="pat">' + m.PATENTE + '</span></div>'
+      + '<div class="divider"></div>'
+      + '<div style="text-align:center;padding:8px 0;"><div class="txt-sm">Total (con IVA)</div>'
+      + '<div style="font-family:\'Syne\',sans-serif;font-size:28px;font-weight:800;color:var(--acc);">' + fmtM(total) + '</div>'
+      + '<div class="txt-sm">' + presItems.filter(function(i){return i.desc;}).length + ' ítem(s)</div></div>'
+    : '<div class="empty"><div class="etxt">Busca un cliente para ver el resumen</div></div>';
+}
+
+function buildPresupuestoHTML() {
+  var m=presCli||{}, items=presItems,
+    sub=calcTotal(presItems),
+    iva=sub*(parseFloat(CFG.iva)||19)/100, total=sub+iva,
+    fecha=hoy();
+  var rowIdx=0;
+  var rows = items.filter(function(i){return i.desc.trim()!=='';}).map(function(t) {
+    if (t.type==='header') {
+      return '<tr><td colspan="4" style="padding:8px 14px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:#E8E4DE;color:#3D3A35;border-bottom:1px solid #ccc;">'
+        + t.desc.toUpperCase() + '</td></tr>';
+    }
+    var bg = rowIdx++%2 ? '#F9F8F6':'#fff';
+    return '<tr style="background:' + bg + ';">'
+      + '<td style="padding:9px 14px;font-size:13px;border-bottom:1px solid #eee;">' + t.desc.toUpperCase() + '</td>'
+      + '<td style="padding:9px 14px;text-align:center;border-bottom:1px solid #eee;">' + t.cant + '</td>'
+      + '<td style="padding:9px 14px;text-align:right;font-family:monospace;border-bottom:1px solid #eee;">' + fmtM(t.val) + '</td>'
+      + '<td style="padding:9px 14px;text-align:right;font-family:monospace;border-bottom:1px solid #eee;">' + fmtM(t.cant*t.val) + '</td>'
+      + '</tr>';
+  }).join('');
+  return '<div style="font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff;font-size:13px;line-height:1.5;">'
+    + '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1C1917;">'
+    + '<div><div style="font-size:20px;font-weight:800;">' + (CFG.nombre||'Taller Mecánico') + '</div>'
+    + '<div style="font-size:11px;color:#666;">' + [CFG.dir,CFG.tel].filter(Boolean).join(' · ') + '</div></div>'
+    + '<div style="text-align:right;">'
+    + '<div style="font-size:13px;font-weight:700;color:#C03020;">PRESUPUESTO</div>'
+    + '<div style="font-size:11px;color:#999;">Fecha: ' + fecha + '</div>'
+    + '</div></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;padding:14px 16px;background:#F7F5F1;border-radius:6px;border:1px solid #E0DDD8;">'
+    + '<div><div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:4px;">Cliente</div>'
+    + '<div style="font-weight:700;font-size:15px;">' + (m.NOMBRE||'—') + '</div>'
+    + '<div style="font-size:12px;color:#555;">' + (m.TELEFONO||'') + '</div></div>'
+    + '<div><div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:4px;">Vehículo</div>'
+    + '<div style="font-weight:700;font-size:15px;">' + (m.MARCA||'') + ' ' + (m.MODELO||'') + ' ' + (m.AÑO||'') + '</div>'
+    + '<div style="font-size:12px;"><span style="font-family:monospace;font-size:11px;border:1px solid #ccc;padding:2px 7px;border-radius:4px;">' + (m.PATENTE||'—') + '</span>' + (m.COLOR?' · '+m.COLOR:'') + '</div></div></div>'
+    + '<table style="width:100%;border-collapse:collapse;margin-bottom:14px;">'
+    + '<thead><tr>'
+    + '<th style="background:#1C1917;color:#fff;padding:9px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;">Trabajo / Repuesto</th>'
+    + '<th style="background:#1C1917;color:#fff;padding:9px 14px;text-align:center;font-size:11px;width:60px;">Cant.</th>'
+    + '<th style="background:#1C1917;color:#fff;padding:9px 14px;text-align:right;font-size:11px;width:110px;">Precio unit.</th>'
+    + '<th style="background:#1C1917;color:#fff;padding:9px 14px;text-align:right;font-size:11px;width:110px;">Total</th>'
+    + '</tr></thead><tbody>' + rows + '</tbody></table>'
+    + '<div style="text-align:right;">'
+    + '<div style="font-size:13px;color:#666;margin-bottom:3px;">Subtotal: <span style="font-family:monospace;">' + fmtM(sub) + '</span></div>'
+    + '<div style="font-size:13px;color:#666;margin-bottom:10px;">IVA (' + (CFG.iva||19) + '%): <span style="font-family:monospace;">' + fmtM(iva) + '</span></div>'
+    + '<div style="font-size:20px;font-weight:800;border-top:2px solid #1C1917;padding-top:10px;">TOTAL: <span style="font-family:monospace;">' + fmtM(total) + '</span></div></div>'
+
+    + (CFG.pie ? '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#888;">' + CFG.pie + '</div>' : '')
+    + '</div>';
+}
+
+function presImprimir() {
+  var hasItems = presItems.some(function(i){return i.desc.trim()!=='';});
+  if (!hasItems) { toast('Agrega al menos un ítem', 'err'); return; }
+  if (!presCli) { toast('Selecciona o ingresa un cliente primero', 'err'); return; }
+  var html = buildPresupuestoHTML();
+  document.getElementById('pm-body').innerHTML = html;
+  printHTML = html;
+  openOv('print-modal');
+}
+
+async function presEnviarGmail() {
+  var email = document.getElementById('p-email').value.trim();
+  if (!email) { toast('Ingresa el email del destinatario', 'err'); return; }
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(email)) { toast('Email inválido', 'err'); return; }
+  var items = presItems.filter(function(i){return i.desc.trim();});
+  if (!items.length) { toast('Agrega al menos un ítem', 'err'); return; }
+  if (!presCli) { toast('Selecciona un cliente primero', 'err'); return; }
+  var html = buildPresupuestoHTML();
+  var num  = document.getElementById('p-num').textContent;
+  var patente = (presCli && presCli.PATENTE) ? presCli.PATENTE : '';
+  var asunto = 'Presupuesto Trabajo ' + (CFG.nombre||'Taller Mecánico') + (patente ? ' - ' + patente : '');
+  toast('Enviando correo…', 'info', 4000);
+  try {
+    await apiPOST('enviarPresupuesto', { destinatario: email, asunto: asunto, htmlBody: html, nombreTaller: CFG.nombre||'Taller Mecánico' });
+    toast('Presupuesto ' + num + ' enviado a ' + email + ' ✓');
+    if (presCli && email !== presCli.EMAIL) {
+      var fila = Object.assign({}, presCli); fila.EMAIL = email;
+      apiPOST('guardarMaestro', { fila: fila }).catch(function(){});
+    }
+  } catch(e) { toast(e.message, 'err', 8000); }
+}
+
+function presLimpiar() {
+  presItems = []; presCli = null;
+  ['p-pat','p-nombre','p-email'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
+  document.getElementById('p-ban').style.display = 'none';
+  document.getElementById('pres-nombre-results').style.display = 'none';
+renderPresItems(); renderPresResumen();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  ARRANQUE
+// ══════════════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
